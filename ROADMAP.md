@@ -166,7 +166,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `POST /auth/forgot-password` (always `204`), `POST /auth/reset-password` (ends all sessions, marks email verified, invalidates other reset tokens).
   - Tests: token works once, expires after 1 hour, old sessions are gone.
 
-- [ ] **M2.8 Account endpoints** · M · §3.1, §6.2
+- [x] **M2.8 Account endpoints** · M · §3.1, §6.2
   - `PATCH /account` (display name, timezone validated with `isValidTimeZone`), `POST /account/password` (keeps only the current session), `POST /account/email` + `POST /account/email/confirm`, `DELETE /account`.
   - Tests: email change only applies after confirm and notifies the old address; a taken new address gets the same `202`; account deletion with data leaves no rows (extended in M6 with recipes).
 

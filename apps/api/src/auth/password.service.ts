@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Injectable } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
+import { problems } from '../common/problems.js';
 
 /** argon2id (the library default) with OWASP's minimum parameters: 19 MiB, 2 iterations, 1 lane. */
 const ARGON2_OPTIONS = { memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
@@ -44,5 +45,13 @@ export class PasswordService {
       errors.push('Your password must not be your email address');
     }
     return errors;
+  }
+
+  /** Throws a validation problem on `field` when the password breaks the policy. */
+  assertPolicy(password: string, email: string, field: string): void {
+    const errors = this.policyErrors(password, email);
+    if (errors.length > 0) {
+      throw problems.validation(errors.map((message) => ({ field, message })));
+    }
   }
 }

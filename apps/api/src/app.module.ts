@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SessionGuard } from './auth/session.guard.js';
 import { VerifiedGuard } from './auth/verified.guard.js';
@@ -29,6 +30,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     MailModule,
     RateLimitModule,
     AuthModule,
+    AccountModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

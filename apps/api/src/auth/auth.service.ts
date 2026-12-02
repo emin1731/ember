@@ -39,7 +39,7 @@ export class AuthService {
    * same response, the password is always hashed, and email goes out in the background.
    */
   async register(input: RegisterRequest): Promise<void> {
-    this.assertPasswordPolicy(input.password, input.email, 'password');
+    this.passwords.assertPolicy(input.password, input.email, 'password');
     const passwordHash = await this.passwords.hash(input.password);
 
     if (await this.users.findByEmail(input.email)) {
@@ -109,7 +109,7 @@ export class AuthService {
     const user = await this.users.findById(pending.userId);
     if (!user) throw problems.invalidToken();
     // Check the policy before using the token up, so the user can try another password.
-    this.assertPasswordPolicy(newPassword, user.email, 'newPassword');
+    this.passwords.assertPolicy(newPassword, user.email, 'newPassword');
     const passwordHash = await this.passwords.hash(newPassword);
 
     await this.uow.run(async (tx) => {
@@ -118,14 +118,6 @@ export class AuthService {
       await this.tokens.invalidateUnused(user.id, 'RESET_PASSWORD', tx);
       await this.sessions.revokeAll(user.id, tx);
     });
-  }
-
-  /** Throws a validation problem on `field` when the password breaks the policy. */
-  assertPasswordPolicy(password: string, email: string, field: string): void {
-    const errors = this.passwords.policyErrors(password, email);
-    if (errors.length > 0) {
-      throw problems.validation(errors.map((message) => ({ field, message })));
-    }
   }
 
   private async sendVerification(user: UserRow): Promise<void> {
@@ -146,7 +138,8 @@ export class AuthService {
     });
   }
 
-  private sendAccountExists(email: string): void {
+  /** Tells the owner of `email` that it already has an account (no account changes). */
+  sendAccountExists(email: string): void {
     this.mail.sendInBackground({
       to: email,
       ...templates.accountExists(this.mail.link('/login'), this.mail.link('/forgot-password')),

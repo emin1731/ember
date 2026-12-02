@@ -58,5 +58,7 @@ export const LIMIT_RULES = {
   /** verify-email, reset-password and email/confirm share one counter. */
   tokenLinks: [rule('token-links:ip', 20, HOUR, per.ip)],
   changeEmail: [rule('change-email:user', 3, HOUR, per.user)],
+  /** Endpoints that check the current password: password change, account deletion. */
+  passwordConfirm: [rule('password-confirm:user', 10, 15 * MINUTE, per.user)],
   default: [rule('default', 300, MINUTE, per.userOrIp)],
 } satisfies Record<string, RateLimitRule[]>;

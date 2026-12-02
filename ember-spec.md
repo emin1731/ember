@@ -831,6 +831,7 @@ Every user's data is isolated by scoping each database query to the session's us
 | `POST /auth/resend-verification` | 3 per hour per user |
 | Token endpoints (`verify-email`, `reset-password`, `email/confirm`) | 20 per hour per IP |
 | `POST /account/email` | 3 per hour per user |
+| `POST /account/password`, `DELETE /account` (check the current password) | 10 per 15 min per user |
 | `POST /foods/import/preview` | 30 per hour per user |
 | `POST /foods/import` | 10 per hour per user |
 | `GET /account/export` | 5 per hour per user |
