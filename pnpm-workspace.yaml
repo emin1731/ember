@@ -4,3 +4,7 @@ packages:
   - e2e
 allowBuilds:
   '@swc/core': true
+  cpu-features: false
+  esbuild: true
+  protobufjs: false
+  ssh2: false

@@ -1,16 +1,20 @@
 import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 import type { HealthResponse } from '@ember/shared';
+import { DatabaseHealthIndicator } from './database.health.js';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthCheckService) {}
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly database: DatabaseHealthIndicator,
+  ) {}
 
-  /** Public liveness and readiness check. Returns 503 when a dependency is down. */
+  /** Public readiness check. Returns 503 when the database does not answer. */
   @Get()
   @HealthCheck()
   async check(): Promise<HealthResponse> {
-    await this.health.check([]);
+    await this.health.check([() => this.database.isHealthy()]);
     return { status: 'ok' };
   }
 }

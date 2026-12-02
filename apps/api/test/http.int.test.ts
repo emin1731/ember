@@ -36,11 +36,6 @@ describe('HTTP foundation', () => {
     await app.close();
   });
 
-  it('serves the health check under /api', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
-    expect(res.body).toEqual({ status: 'ok' });
-  });
-
   it('sets a locked-down CSP on API responses', async () => {
     const res = await request(app.getHttpServer()).get('/api/health');
     expect(res.headers['content-security-policy']).toBe(

@@ -90,7 +90,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Vitest with `unplugin-swc` for decorator metadata.
   - Tests: health `200`; unknown route → `404` problem; invalid body → `400` with `errors`; 2 MB body → `413`.
 
-- [ ] **M1.5 Database layer** · L · §5
+- [x] **M1.5 Database layer** · L · §5
   - Drizzle schema for all seven tables in `apps/api/src/db/schema.ts`, `drizzle.config.ts`, first migration.
   - **Check the generated SQL against §5** line by line: `uuidv7()` defaults, the partial `lower(name)` unique index, every CHECK constraint. Hand-edit the migration where drizzle-kit falls short, and note it in the migration file.
   - `migrate.ts` (runs migrations, exits non-zero on failure) and the Drizzle provider. `DATE` columns read as strings, `NUMERIC` as strings.

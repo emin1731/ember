@@ -6,6 +6,7 @@ import { AppConfigModule } from './config/config.module.js';
 import { loggerParams } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem-details.filter.js';
 import { ZodValidationPipe } from './common/zod.js';
+import { DbModule } from './db/db.module.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { HealthModule } from './health/health.module.js';
       useFactory: (config: AppConfig) =>
         loggerParams({ NODE_ENV: config.get('NODE_ENV'), LOG_LEVEL: config.get('LOG_LEVEL') }),
     }),
+    DbModule,
     HealthModule,
   ],
   providers: [

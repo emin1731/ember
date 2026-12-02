@@ -14,6 +14,8 @@
     "typecheck": "pnpm build:shared && pnpm -r --if-present typecheck",
     "test": "pnpm build:shared && pnpm -r --if-present test && pnpm -r --if-present test:int",
     "test:e2e": "pnpm --filter @ember/e2e test",
+    "db:generate": "pnpm --filter @ember/api db:generate",
+    "db:migrate": "pnpm --filter @ember/api db:migrate",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

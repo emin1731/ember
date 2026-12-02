@@ -359,7 +359,7 @@ CREATE INDEX ix_foods_user_recent ON foods (user_id, last_used_at DESC NULLS LAS
 CREATE TABLE recipe_ingredients (
   id          UUID PRIMARY KEY DEFAULT uuidv7(),
   recipe_id   UUID NOT NULL REFERENCES foods(id) ON DELETE CASCADE,
-  food_id     UUID NOT NULL REFERENCES foods(id),     -- NO ACTION: see note below
+  food_id     UUID NOT NULL REFERENCES foods(id) ON DELETE CASCADE,  -- see note below
   quantity    NUMERIC(9,3) NOT NULL CHECK (quantity > 0),
   unit        VARCHAR(10) NOT NULL CHECK (unit IN ('g','ml','piece')),
   position    SMALLINT NOT NULL,
@@ -439,7 +439,7 @@ Database constraints are a safety net. The exact rules (for example the 100 g ma
 - Copy operations and ingredient lists verify that every referenced ID belongs to the user.
 - New entries get `position` = current maximum in that date and meal + 1.
 
-**Deleting a user.** `ON DELETE CASCADE` removes everything, including sessions and tokens. `recipe_ingredients.food_id` uses the default `NO ACTION`, which Postgres checks at the end of the statement. Because the cascade deletes the recipes (and their ingredient rows) and the foods in the same statement, account deletion succeeds; a dedicated test covers it. Foods are never hard-deleted any other way.
+**Deleting a user.** `ON DELETE CASCADE` removes everything, including sessions and tokens. `recipe_ingredients.food_id` also cascades. The app never hard-deletes a food (deleting archives it), so that cascade only runs when an account is deleted. `NO ACTION` would not work: Postgres checks it inside the nested cascade from `users` to `foods`, while the ingredient rows still exist, so account deletion would fail. A dedicated test covers account deletion.
 
 ## 6. REST API
 
