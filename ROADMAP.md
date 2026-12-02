@@ -82,7 +82,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `.env.example` with every variable from §11, plus dev values (`APP_BASE_URL=http://localhost:3000`).
   - Done when: `docker compose -f docker-compose.dev.yml up -d` gives a reachable database and the Mailpit UI.
 
-- [ ] **M1.4 API skeleton** · M · §2, §6, §9
+- [x] **M1.4 API skeleton** · M · §2, §6, §9
   - NestJS 12 app (ESM): global prefix `/api`, `trust proxy` = 1, JSON body limit 1 MB, helmet (API CSP `default-src 'none'; frame-ancestors 'none'`), nestjs-pino with the redaction list from §9.
   - Config module: env validated with Zod at startup.
   - `ProblemDetailsFilter` (RFC 9457, problem `type` values from §6) and a global `ZodValidationPipe` (unknown fields → `400`).

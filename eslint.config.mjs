@@ -29,4 +29,12 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
+  {
+    // NestJS resolves constructor dependencies from emitted decorator metadata, so imports used
+    // only as parameter types in decorated classes must stay value imports.
+    files: ['apps/api/**/*.ts'],
+    languageOptions: {
+      parserOptions: { emitDecoratorMetadata: true, experimentalDecorators: true },
+    },
+  },
 );

@@ -466,6 +466,7 @@ All endpoints live under `/api` (the NestJS global prefix), exchange JSON, and r
 | `/problems/limit-reached` | 409 | A per-user limit from section 4.1 |
 | `/problems/payload-too-large` | 413 | Body over 1 MB |
 | `/problems/rate-limited` | 429 | Rate limit hit; `Retry-After` header set |
+| `/problems/internal` | 500 | Unexpected error; details are logged, never returned |
 
 - Status codes: `200` read/update, `201` create, `202` accepted (registration, email change), `204` no content, plus the error codes above.
 - **CSRF.** Every request other than `GET`/`HEAD` must carry the header `X-Requested-With: ember`. If the browser sends `Origin`, it must equal `APP_BASE_URL`; if it sends `Sec-Fetch-Site`, it must be `same-origin`. Because the API never allows CORS, other sites cannot send the custom header. Failures return `403 csrf`.

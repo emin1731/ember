@@ -8,19 +8,19 @@ services:
       POSTGRES_DB: ember
       POSTGRES_USER: ember
       POSTGRES_PASSWORD: ember
-    ports: ["5433:5432"]
+    ports: ['5433:5432']
     volumes:
       - pgdata-dev:/var/lib/postgresql # Postgres 18 images keep data in a versioned subdirectory
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ember -d ember"]
+      test: ['CMD-SHELL', 'pg_isready -U ember -d ember']
       interval: 5s
       retries: 10
 
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "1025:1025" # SMTP
-      - "8025:8025" # Web UI: http://localhost:8025
+      - '1025:1025' # SMTP
+      - '8025:8025' # Web UI: http://localhost:8025
 
 volumes:
   pgdata-dev:
