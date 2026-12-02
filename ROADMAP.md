@@ -203,7 +203,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Shared Zod schemas: food create/update, food response, list query (`q`, `kind`, `archived`, `page`, `size`), paginated list.
   - Rules: limits, macro sum ≤ 101 for `g` foods only, label requires size, default unit = base unit or `piece`, `calories100: null` → filled from macros.
 
-- [ ] **M3.3 Foods repository and service** · L · §3.2, §5
+- [x] **M3.3 Foods repository and service** · L · §3.2, §5
   - `FoodsRepository` (every method takes `userId`) and the ESLint `no-restricted-imports` rule that keeps the Drizzle client inside `*.repository.ts`.
   - `FoodsService`: create (limit 5,000 active), get, update (kind immutable), archive, restore (`409` if name taken), search (case-insensitive substring, `last_used_at DESC NULLS LAST`, then name, paginated).
   - `23505` → `409 duplicate-name` (shared namespace with recipes).

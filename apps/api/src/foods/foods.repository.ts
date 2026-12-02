@@ -1,0 +1,129 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, count, eq, ilike, isNotNull, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { DRIZZLE, type Database, type DbExecutor } from '../db/db.tokens.js';
+import { foods, recipeIngredients } from '../db/schema.js';
+
+export type FoodRow = typeof foods.$inferSelect;
+export type FoodValues = Pick<
+  typeof foods.$inferInsert,
+  | 'kind'
+  | 'name'
+  | 'note'
+  | 'baseUnit'
+  | 'calories100'
+  | 'protein100'
+  | 'carbs100'
+  | 'fat100'
+  | 'pieceSize'
+  | 'pieceLabel'
+  | 'defaultUnit'
+  | 'cookedWeightG'
+  | 'servings'
+>;
+
+export interface FoodListFilter {
+  q?: string;
+  kind?: FoodRow['kind'];
+  archived: boolean;
+  page: number;
+  size: number;
+}
+
+export interface RecipeUsage {
+  id: string;
+  name: string;
+  /** True when at least one ingredient line uses the food in pieces. */
+  usesPiece: boolean;
+}
+
+/** `%`, `_` and `\` are wildcards in LIKE patterns; match them literally. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
+/** Foods and recipes. Every method is scoped to one user (spec §9). */
+@Injectable()
+export class FoodsRepository {
+  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+
+  async findById(userId: string, id: string, db: DbExecutor = this.db) {
+    const [row] = await db
+      .select()
+      .from(foods)
+      .where(and(eq(foods.userId, userId), eq(foods.id, id)));
+    return row;
+  }
+
+  /** Case-insensitive substring search, most recently used first, then by name. */
+  async list(userId: string, filter: FoodListFilter): Promise<{ rows: FoodRow[]; total: number }> {
+    const where = and(
+      eq(foods.userId, userId),
+      filter.archived ? isNotNull(foods.archivedAt) : isNull(foods.archivedAt),
+      filter.kind ? eq(foods.kind, filter.kind) : undefined,
+      filter.q ? ilike(foods.name, `%${escapeLike(filter.q)}%`) : undefined,
+    );
+    const [rows, [totals]] = await Promise.all([
+      this.db
+        .select()
+        .from(foods)
+        .where(where)
+        .orderBy(sql`${foods.lastUsedAt} DESC NULLS LAST`, sql`lower(${foods.name})`, foods.id)
+        .limit(filter.size)
+        .offset((filter.page - 1) * filter.size),
+      this.db.select({ total: count() }).from(foods).where(where),
+    ]);
+    return { rows, total: totals?.total ?? 0 };
+  }
+
+  async countActive(userId: string, db: DbExecutor = this.db): Promise<number> {
+    const [row] = await db
+      .select({ total: count() })
+      .from(foods)
+      .where(and(eq(foods.userId, userId), isNull(foods.archivedAt)));
+    return row?.total ?? 0;
+  }
+
+  async insert(userId: string, values: FoodValues, db: DbExecutor = this.db): Promise<FoodRow> {
+    const [row] = await db
+      .insert(foods)
+      .values({ ...values, userId })
+      .returning();
+    return row!;
+  }
+
+  async update(userId: string, id: string, values: FoodValues, db: DbExecutor = this.db) {
+    const [row] = await db
+      .update(foods)
+      .set({ ...values, updatedAt: sql`now()` })
+      .where(and(eq(foods.userId, userId), eq(foods.id, id)))
+      .returning();
+    return row;
+  }
+
+  /** Archives (keeping the first archive time) or restores. */
+  async setArchived(userId: string, id: string, archived: boolean, db: DbExecutor = this.db) {
+    const [row] = await db
+      .update(foods)
+      .set({ archivedAt: archived ? sql`coalesce(${foods.archivedAt}, now())` : null })
+      .where(and(eq(foods.userId, userId), eq(foods.id, id)))
+      .returning();
+    return row;
+  }
+
+  /** The user's recipes (active or archived) that use a food as an ingredient. */
+  async recipesUsing(userId: string, foodId: string): Promise<RecipeUsage[]> {
+    const recipe = alias(foods, 'recipe');
+    return this.db
+      .select({
+        id: recipe.id,
+        name: recipe.name,
+        usesPiece: sql<boolean>`bool_or(${recipeIngredients.unit} = 'piece')`,
+      })
+      .from(recipeIngredients)
+      .innerJoin(recipe, eq(recipe.id, recipeIngredients.recipeId))
+      .where(and(eq(recipeIngredients.foodId, foodId), eq(recipe.userId, userId)))
+      .groupBy(recipe.id, recipe.name)
+      .orderBy(recipe.name);
+  }
+}

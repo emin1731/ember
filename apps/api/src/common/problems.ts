@@ -59,6 +59,28 @@ export const problems = {
       detail: `Try again in ${retryAfterSeconds} seconds`,
       retryAfter: retryAfterSeconds,
     }),
+  duplicateName: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.duplicateName,
+      title: 'You already have a food or recipe with this name',
+      status: 409,
+      errors: [{ field: 'name', message: 'You already have a food or recipe with this name' }],
+    }),
+  foodInUse: (detail: string, recipes: { id: string; name: string }[]) =>
+    new ProblemException({
+      type: PROBLEM_TYPES.foodInUse,
+      title: 'This food is used in recipes',
+      status: 409,
+      detail,
+      recipes,
+    }),
+  limitReached: (detail: string) =>
+    new ProblemException({
+      type: PROBLEM_TYPES.limitReached,
+      title: 'Limit reached',
+      status: 409,
+      detail,
+    }),
   csrf: () =>
     new ProblemException({
       type: PROBLEM_TYPES.csrf,
