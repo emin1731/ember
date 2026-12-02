@@ -33,7 +33,8 @@ test('register, confirm the email, log in and reach an empty dashboard', async (
 
   await logIn(page, email);
   await expect(page).toHaveURL(/\/day\/\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByText('Nothing logged for this day yet.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Breakfast' })).toBeVisible();
+  await expect(page.getByTestId('calories-consumed')).toHaveText('0');
   await expect(page.getByRole('link', { name: 'Settings' }).first()).toBeAttached();
 });
 

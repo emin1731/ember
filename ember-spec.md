@@ -503,7 +503,7 @@ All endpoints live under `/api` (the NestJS global prefix), exchange JSON, and r
 | Method | Path | Body / params | Notes |
 | --- | --- | --- | --- |
 | GET | `/` | `q?, kind?, archived? (default false), page, size` | Search; ranked by `last_used_at`, then name |
-| GET | `/recent` | `limit` (default 10, max 20) | Most recently logged, non-archived foods and recipes |
+| GET | `/recent` | `limit` (default 10, max 20) | `{ items }`: most recently logged, non-archived foods and recipes |
 | GET | `/{id}` | — | Food, or recipe with ingredients and computed values (works for archived items) |
 | POST | `/` | Food or recipe fields | `201`; `409` on duplicate name or limit |
 | PUT | `/{id}` | Full food or recipe | Never affects existing entries; `kind` cannot change; `409 food-in-use` |
@@ -582,7 +582,7 @@ Day response:
 }
 ```
 
-All four meals are always present. `units` lists the units the entry can be changed to; `goal` is `null` without a goal.
+All four meals are always present. `units` lists the units the entry can be changed to; `goal` is `null` without a goal. Each entry also carries its `meal`, `date`, `position` and `snapshot` (`{ baseUnit, per100, pieceSize, servingSize }`, `null` for quick adds), which the edit sheet uses to preview changes with the shared calculator.
 
 ### 6.5 Goals (`/api/goals`)
 

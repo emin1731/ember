@@ -249,7 +249,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M4.5 Recent foods** · S · §6.3 ∥
   - `GET /foods/recent`: non-archived foods and recipes by `last_used_at`, default 10, max 20.
 
-- [ ] **M4.6 Web: dashboard** · L · §3.5, §8.2
+- [x] **M4.6 Web: dashboard** · L · §3.5, §8.2
   - `/day/[date]`: `DateNavigator` (arrows, Today, calendar, date bounds), `DailySummary` and `MacroProgress` (consumed only until M5), `MealSection`, `EntryRow`.
   - Two columns from 768 px, single column below.
 

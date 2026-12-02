@@ -1,5 +1,6 @@
 import {
   foodListResponseSchema,
+  foodRecentResponseSchema,
   foodResponseSchema,
   type FoodRequestInput,
   type FoodResponse,
@@ -28,6 +29,8 @@ function listQuery({ q, filter, page, size }: FoodListParams): string {
 export const foodsApi = {
   list: (params: FoodListParams, signal?: AbortSignal) =>
     apiFetch(`/foods?${listQuery(params)}`, { signal, schema: foodListResponseSchema }),
+  recent: (limit: number, signal?: AbortSignal) =>
+    apiFetch(`/foods/recent?limit=${limit}`, { signal, schema: foodRecentResponseSchema }),
   get: (id: string, signal?: AbortSignal) =>
     apiFetch(`/foods/${id}`, { signal, schema: foodResponseSchema }),
   create: (body: FoodRequestInput): Promise<FoodResponse> =>
@@ -43,4 +46,5 @@ export const foodKeys = {
   all: ['foods'] as const,
   list: (q: string, filter: FoodFilter) => ['foods', 'list', { q, filter }] as const,
   detail: (id: string) => ['foods', 'detail', id] as const,
+  recent: ['foods', 'recent'] as const,
 };

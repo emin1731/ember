@@ -1,0 +1,58 @@
+'use client';
+
+import type { EntryResponse, Meal } from '@ember/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Alert } from '@/components/ui/alert';
+import { Spinner } from '@/components/ui/spinner';
+import { dayKey, entriesApi } from '@/lib/api/entries';
+import { useMe } from '@/lib/api/queries';
+import { errorMessage } from '@/lib/forms';
+import { DailySummary, MacroProgress } from './daily-summary';
+import { DateNavigator } from './date-navigator';
+import { MealSection } from './meal-section';
+
+/** The daily dashboard (spec §3.5): one column on phones, meals left and summary right from 768 px. */
+export function DayView({ date }: { date: string }) {
+  const { data: me } = useMe();
+  const day = useQuery({
+    queryKey: dayKey(date),
+    queryFn: ({ signal }) => entriesApi.day(date, signal),
+  });
+  const [, setAddingTo] = useState<Meal | null>(null);
+  const [, setEditing] = useState<EntryResponse | null>(null);
+
+  if (!me) return null;
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-4 md:py-6">
+      <DateNavigator date={date} timezone={me.timezone} />
+      {day.isPending ? (
+        <div className="flex justify-center py-12 text-ink-muted">
+          <Spinner />
+        </div>
+      ) : day.isError ? (
+        <div className="mt-6">
+          <Alert tone="error">{errorMessage(day.error)}</Alert>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_20rem] md:items-start">
+          <div className="flex flex-col gap-4 md:col-start-2 md:row-start-1 md:sticky md:top-6">
+            <DailySummary totals={day.data.totals} goal={day.data.goal} />
+            <MacroProgress totals={day.data.totals} goal={day.data.goal} />
+          </div>
+          <div className="flex flex-col gap-4 md:col-start-1 md:row-start-1">
+            {day.data.meals.map((meal) => (
+              <MealSection
+                key={meal.meal}
+                meal={meal}
+                onAdd={() => setAddingTo(meal.meal)}
+                onEdit={setEditing}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
