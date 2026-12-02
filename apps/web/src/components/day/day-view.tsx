@@ -6,11 +6,13 @@ import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
 import { dayKey, entriesApi } from '@/lib/api/entries';
+import { hidePendingDeletes, useDeferredDelete } from '@/lib/api/use-deferred-delete';
 import { useMe } from '@/lib/api/queries';
 import { errorMessage } from '@/lib/forms';
 import { AddFoodDialog } from './add-food-dialog';
 import { DailySummary, MacroProgress } from './daily-summary';
 import { DateNavigator } from './date-navigator';
+import { EntryEditor } from './entry-editor';
 import { MealSection } from './meal-section';
 
 /** The daily dashboard (spec §3.5): one column on phones, meals left and summary right from 768 px. */
@@ -18,10 +20,12 @@ export function DayView({ date }: { date: string }) {
   const { data: me } = useMe();
   const day = useQuery({
     queryKey: dayKey(date),
-    queryFn: ({ signal }) => entriesApi.day(date, signal),
+    // Entries waiting for their undo window stay hidden even if the day is refetched meanwhile.
+    queryFn: async ({ signal }) => hidePendingDeletes(await entriesApi.day(date, signal)),
   });
+  const deleteEntry = useDeferredDelete();
   const [addingTo, setAddingTo] = useState<Meal | null>(null);
-  const [, setEditing] = useState<EntryResponse | null>(null);
+  const [editing, setEditing] = useState<EntryResponse | null>(null);
 
   if (!me) return null;
 
@@ -55,6 +59,12 @@ export function DayView({ date }: { date: string }) {
         </div>
       )}
       <AddFoodDialog date={date} meal={addingTo} onClose={() => setAddingTo(null)} />
+      <EntryEditor
+        entry={editing}
+        timezone={me.timezone}
+        onClose={() => setEditing(null)}
+        onDelete={deleteEntry}
+      />
     </main>
   );
 }

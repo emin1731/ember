@@ -258,7 +258,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `QuantityInput`: unit selector limited to valid units, default unit pre-selected, `inputmode="decimal"`, live preview from the shared calculator.
   - Optimistic create in the `['day', date]` cache, replaced by the server response.
 
-- [ ] **M4.8 Web: edit, quick add and undo** · M · §8.3
+- [x] **M4.8 Web: edit, quick add and undo** · M · §8.3
   - Edit sheet for food entries (quantity, unit, meal, date) and `QuickEntryForm` for quick entries.
   - Deferred delete: remove from cache, `UndoToast` for 5 s, send `DELETE` on close, flush with `keepalive` on `visibilitychange` / `pagehide`, restore on failure.
   - Unit tests: undo sends no request; closing the toast sends exactly one.
