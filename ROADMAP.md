@@ -65,7 +65,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** both apps start locally, `/api/health` is green, the web app loads with the CSP enabled and no violations, production Docker images build, and CI passes.
 
-- [ ] **M1.1 Monorepo scaffold** · S · §10
+- [x] **M1.1 Monorepo scaffold** · S · §10
   - pnpm workspace (`apps/*`, `packages/*`), root `package.json` scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `format`.
   - Shared `tsconfig.base.json` (strict), ESLint flat config + Prettier, `.editorconfig`, `.nvmrc` (Node 26), `.gitignore`, README skeleton.
   - Done when: `pnpm install && pnpm lint && pnpm typecheck` pass on the empty workspace.
