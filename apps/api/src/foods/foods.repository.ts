@@ -76,6 +76,16 @@ export class FoodsRepository {
     return { rows, total: totals?.total ?? 0 };
   }
 
+  /** The most recently logged non-archived foods and recipes (spec §3.4). */
+  recent(userId: string, limit: number): Promise<FoodRow[]> {
+    return this.db
+      .select()
+      .from(foods)
+      .where(and(eq(foods.userId, userId), isNull(foods.archivedAt), isNotNull(foods.lastUsedAt)))
+      .orderBy(sql`${foods.lastUsedAt} DESC`, foods.id)
+      .limit(limit);
+  }
+
   async countActive(userId: string, db: DbExecutor = this.db): Promise<number> {
     const [row] = await db
       .select({ total: count() })

@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
-import type { FoodListResponse, FoodResponse } from '@ember/shared';
+import type { FoodListResponse, FoodRecentResponse, FoodResponse } from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { IdParamPipe } from '../common/id-param.pipe.js';
-import { FoodListQueryDto, FoodRequestDto } from './foods.dto.js';
+import { FoodListQueryDto, FoodRecentQueryDto, FoodRequestDto } from './foods.dto.js';
 import { FoodsService } from './foods.service.js';
 
 @Controller('foods')
@@ -13,6 +13,15 @@ export class FoodsController {
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() query: FoodListQueryDto): Promise<FoodListResponse> {
     return this.foods.list(user, query);
+  }
+
+  /** Declared before `:id` so "recent" is not taken for an id. */
+  @Get('recent')
+  recent(
+    @CurrentUser() user: AuthUser,
+    @Query() query: FoodRecentQueryDto,
+  ): Promise<FoodRecentResponse> {
+    return this.foods.recent(user, query.limit);
   }
 
   @Get(':id')

@@ -194,3 +194,17 @@ export const foodListResponseSchema = z.object({
   total: z.number().int(),
 });
 export type FoodListResponse = z.infer<typeof foodListResponseSchema>;
+
+/** `GET /api/foods/recent` query string. */
+export const foodRecentQuerySchema = z.strictObject({
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(LIMITS.recent.maxLimit)
+    .default(LIMITS.recent.defaultLimit),
+});
+export type FoodRecentQuery = z.output<typeof foodRecentQuerySchema>;
+
+export const foodRecentResponseSchema = z.object({ items: z.array(foodResponseSchema) });
+export type FoodRecentResponse = z.infer<typeof foodRecentResponseSchema>;

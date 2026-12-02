@@ -3,6 +3,7 @@ import {
   LIMITS,
   type FoodListQuery,
   type FoodListResponse,
+  type FoodRecentResponse,
   type FoodRequest,
   type FoodResponse,
 } from '@ember/shared';
@@ -27,6 +28,10 @@ export class FoodsService {
   async list(user: AuthUser, query: FoodListQuery): Promise<FoodListResponse> {
     const { rows, total } = await this.foods.list(user.id, query);
     return { items: rows.map(toFoodResponse), page: query.page, size: query.size, total };
+  }
+
+  async recent(user: AuthUser, limit: number): Promise<FoodRecentResponse> {
+    return { items: (await this.foods.recent(user.id, limit)).map(toFoodResponse) };
   }
 
   async get(user: AuthUser, id: string): Promise<FoodResponse> {
