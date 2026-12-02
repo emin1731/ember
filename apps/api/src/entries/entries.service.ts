@@ -1,0 +1,159 @@
+import { Injectable } from '@nestjs/common';
+import {
+  baseAmount,
+  isDateInBounds,
+  LIMITS,
+  roundHalfUp,
+  scale,
+  toStored,
+  UnitNotAllowedError,
+  type CreateEntryRequest,
+  type EntryResponse,
+  type Loggable,
+  type QuickEntryRequest,
+  type Unit,
+} from '@ember/shared';
+import type { Decimal } from 'decimal.js';
+import type { AuthUser } from '../auth/auth.types.js';
+import { problems } from '../common/problems.js';
+import type { DbExecutor } from '../db/db.tokens.js';
+import { UnitOfWork } from '../db/unit-of-work.js';
+import { FoodsRepository, type FoodRow } from '../foods/foods.repository.js';
+import { EntriesRepository, type EntryValues, type Meal } from './entries.repository.js';
+import { toEntryResponse } from './entry.mapper.js';
+
+const str = (value: number) => String(value);
+
+/** The snapshot columns copied from a food when it is logged (spec §4). */
+function foodSnapshot(food: FoodRow): Loggable {
+  return {
+    kind: 'FOOD',
+    baseUnit: food.baseUnit,
+    per100: {
+      calories: food.calories100!,
+      protein: food.protein100!,
+      carbs: food.carbs100!,
+      fat: food.fat100!,
+    },
+    pieceSize: food.pieceSize,
+  };
+}
+
+@Injectable()
+export class EntriesService {
+  constructor(
+    private readonly entries: EntriesRepository,
+    private readonly foods: FoodsRepository,
+    private readonly uow: UnitOfWork,
+  ) {}
+
+  /** Logs a food: copies its nutrition into the entry and computes the totals from that copy. */
+  async create(user: AuthUser, request: CreateEntryRequest): Promise<EntryResponse> {
+    this.assertWritableDate(user, request.date, 'date');
+    const food = await this.foods.findById(user.id, request.foodId);
+    if (!food) throw problems.notFound();
+    if (food.archivedAt) throw problems.foodArchived();
+    if (food.kind === 'RECIPE') {
+      throw problems.field('foodId', 'Recipes cannot be logged yet'); // Recipe entries: roadmap M6.3
+    }
+
+    const snapshot = foodSnapshot(food);
+    const values = {
+      entryType: 'FOOD' as const,
+      foodId: food.id,
+      name: food.name,
+      baseUnit: food.baseUnit,
+      calories100: food.calories100,
+      protein100: food.protein100,
+      carbs100: food.carbs100,
+      fat100: food.fat100,
+      pieceSize: food.pieceSize,
+      pieceLabel: food.pieceLabel,
+      servingSize: null,
+      ...this.logged(snapshot, request.quantity, request.unit),
+    };
+
+    return this.uow.run(async (tx) => {
+      const row = await this.insertAtEnd(user, request.date, request.meal, values, tx);
+      await this.foods.touchLastUsed(user.id, [food.id], tx);
+      return toEntryResponse(row);
+    });
+  }
+
+  /** Logs raw calories (and optional macros) without a food. */
+  async createQuick(user: AuthUser, request: QuickEntryRequest): Promise<EntryResponse> {
+    this.assertWritableDate(user, request.date, 'date');
+    const values = {
+      entryType: 'QUICK' as const,
+      name: request.name,
+      calories: str(request.calories),
+      protein: str(request.protein),
+      carbs: str(request.carbs),
+      fat: str(request.fat),
+    };
+    const row = await this.uow.run((tx) =>
+      this.insertAtEnd(user, request.date, request.meal, values, tx),
+    );
+    return toEntryResponse(row);
+  }
+
+  /** Quantity, unit, base amount and totals for a logged quantity of a snapshot. */
+  protected logged(snapshot: Loggable, quantity: number | string, unit: Unit) {
+    let amount: Decimal;
+    try {
+      amount = baseAmount(snapshot, quantity, unit);
+    } catch (error) {
+      if (error instanceof UnitNotAllowedError) {
+        throw problems.field('unit', 'This unit is not available for this food');
+      }
+      throw error;
+    }
+    if (amount.gt(LIMITS.entry.baseAmountMax)) {
+      throw problems.field(
+        'quantity',
+        `That is more than ${LIMITS.entry.baseAmountMax.toLocaleString('en-US')} g or ml`,
+      );
+    }
+    const totals = toStored(scale(snapshot.per100, amount));
+    return {
+      quantity: String(quantity),
+      unit,
+      baseAmount: str(roundHalfUp(amount, 2)),
+      calories: str(totals.calories),
+      protein: str(totals.protein),
+      carbs: str(totals.carbs),
+      fat: str(totals.fat),
+    };
+  }
+
+  /** Spec §3.4: entries can be written from 2000-01-01 to today + 365 days (user's timezone). */
+  protected assertWritableDate(user: AuthUser, date: string, field: string): void {
+    if (!isDateInBounds(date, user.timezone)) {
+      throw problems.field(field, 'Choose a date between 2000-01-01 and one year from today');
+    }
+  }
+
+  protected async assertRoomFor(user: AuthUser, date: string, adding: number, tx: DbExecutor) {
+    if ((await this.entries.countForDay(user.id, date, tx)) + adding > LIMITS.entry.perDayMax) {
+      throw problems.limitReached(`A day can have up to ${LIMITS.entry.perDayMax} entries.`);
+    }
+  }
+
+  /** Inserts after the existing entries of the meal, within the daily limit. */
+  protected async insertAtEnd(
+    user: AuthUser,
+    date: string,
+    meal: Meal,
+    values: Omit<EntryValues, 'logDate' | 'meal' | 'position'>,
+    tx: DbExecutor,
+  ) {
+    await this.assertRoomFor(user, date, 1, tx);
+    const position = (await this.entries.maxPosition(user.id, date, meal, tx)) + 1;
+    const [row] = await this.entries.insertMany(
+      user.id,
+      [{ ...values, logDate: date, meal, position }],
+      tx,
+    );
+    return row!;
+  }
+}

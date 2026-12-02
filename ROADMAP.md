@@ -229,7 +229,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** logging "2 eggs" to Breakfast updates totals instantly, editing the egg food does not change it, and undo works without a server round trip.
 
-- [ ] **M4.1 Entry creation** · L · §3.4, §4, §6.4
+- [x] **M4.1 Entry creation** · L · §3.4, §4, §6.4
   - Shared schemas for entries and the day response.
   - `EntriesRepository`; `EntriesService.create` for foods: unit check, snapshot, totals via `NutritionCalculator`, base amount ≤ 100,000, date bounds in the user's timezone, 100 entries per day, `409 food-archived`, `position` = max + 1, update `last_used_at`.
   - `POST /entries/quick` (macros default to 0).

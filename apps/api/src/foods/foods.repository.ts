@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, eq, ilike, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, count, eq, ilike, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { DRIZZLE, type Database, type DbExecutor } from '../db/db.tokens.js';
 import { foods, recipeIngredients } from '../db/schema.js';
@@ -109,6 +109,15 @@ export class FoodsRepository {
       .where(and(eq(foods.userId, userId), eq(foods.id, id)))
       .returning();
     return row;
+  }
+
+  /** Marks foods as just used (ranking in search and recent foods). Archived foods are skipped. */
+  async touchLastUsed(userId: string, ids: string[], db: DbExecutor = this.db): Promise<void> {
+    if (ids.length === 0) return;
+    await db
+      .update(foods)
+      .set({ lastUsedAt: sql`now()` })
+      .where(and(eq(foods.userId, userId), inArray(foods.id, ids), isNull(foods.archivedAt)));
   }
 
   /** The user's recipes (active or archived) that use a food as an ingredient. */

@@ -74,6 +74,13 @@ export const problems = {
       detail,
       recipes,
     }),
+  foodArchived: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.foodArchived,
+      title: 'This food is archived',
+      status: 409,
+      detail: 'Restore it from the Foods page to log it again.',
+    }),
   limitReached: (detail: string) =>
     new ProblemException({
       type: PROBLEM_TYPES.limitReached,

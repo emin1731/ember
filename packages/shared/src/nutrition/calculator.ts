@@ -110,6 +110,14 @@ export function computeRecipe(recipe: RecipeInput): RecipeComputation {
   };
 }
 
+/**
+ * Sums values that are already stored (entry totals) and rounds the result for storage. Day and
+ * meal totals are sums of stored entry totals, so a total always equals the sum of its rows.
+ */
+export function sumStored(list: Nutrients<NumberLike>[]): Nutrients<number> {
+  return toStored(sumNutrients(list.map((n) => mapNutrients(n, dec))));
+}
+
 /** Rounds for storage: 2 decimals, half-up (spec §4). */
 export function toStored(n: Nutrients<NumberLike>): Nutrients<number> {
   return mapNutrients(n, (v) => roundHalfUp(dec(v), 2));
