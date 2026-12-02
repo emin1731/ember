@@ -33,6 +33,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => login.mutate(values))}
       className="flex flex-col gap-4"

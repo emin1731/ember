@@ -39,6 +39,7 @@ export function ProfileForm({ me }: { me: MeResponse }) {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => save.mutate(values))}
       className="flex flex-col gap-4"

@@ -30,6 +30,7 @@ export function ChangeEmailForm({ me }: { me: MeResponse }) {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => change.mutate(values))}
       className="flex flex-col gap-4"

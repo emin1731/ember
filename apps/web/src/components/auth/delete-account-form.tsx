@@ -28,6 +28,7 @@ export function DeleteAccountForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => remove.mutate(values))}
       className="flex flex-col gap-4"

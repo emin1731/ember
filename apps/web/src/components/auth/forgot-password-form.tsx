@@ -36,6 +36,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => request.mutate(values))}
       className="flex flex-col gap-4"

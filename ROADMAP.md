@@ -183,7 +183,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M2.11 Web: settings page** · M · §8.1
   - Profile, timezone (searchable IANA list), password change, email change, log out everywhere, delete account (password confirmation). Export button arrives in M7.6.
 
-- [ ] **M2.12 Auth end-to-end** · S · §12
+- [x] **M2.12 Auth end-to-end** · S · §12
   - Playwright: register → read link from Mailpit → verify → log in → empty dashboard; log out; forgot password → reset → log in.
 
 ---

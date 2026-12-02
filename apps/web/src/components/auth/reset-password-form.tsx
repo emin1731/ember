@@ -40,6 +40,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) => reset.mutate(values.newPassword))}
       className="flex flex-col gap-4"

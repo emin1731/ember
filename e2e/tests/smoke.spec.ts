@@ -1,21 +1,21 @@
 import { expect, test } from './fixtures';
 
-test('home page loads under a nonce-based CSP and reaches the API', async ({ page }) => {
+test('the app opens on the login page under a nonce-based CSP', async ({ page }) => {
   const response = await page.goto('/');
+  await expect(page).toHaveURL(/\/login$/);
   expect(response?.status()).toBe(200);
 
   const csp = (await response?.headerValue('content-security-policy')) ?? '';
   expect(csp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/);
   expect(csp).not.toContain('unsafe-eval');
 
-  await expect(page.getByRole('heading', { name: 'Ember' })).toBeVisible();
-  await expect(page.getByTestId('api-status')).toHaveText('ok');
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
 
 test('every page response has a different nonce', async ({ request }) => {
   const nonceOf = async () =>
     /'nonce-([^']+)'/.exec(
-      (await request.get('/')).headers()['content-security-policy'] ?? '',
+      (await request.get('/login')).headers()['content-security-policy'] ?? '',
     )?.[1];
   const [a, b] = [await nonceOf(), await nonceOf()];
   expect(a).toBeTruthy();
@@ -23,7 +23,7 @@ test('every page response has a different nonce', async ({ request }) => {
 });
 
 test('Caddy adds the security headers', async ({ request }) => {
-  const headers = (await request.get('/')).headers();
+  const headers = (await request.get('/login')).headers();
   expect(headers['strict-transport-security']).toContain('max-age=31536000');
   expect(headers['x-content-type-options']).toBe('nosniff');
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');

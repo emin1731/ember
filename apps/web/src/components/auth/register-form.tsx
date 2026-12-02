@@ -47,6 +47,7 @@ export function RegisterForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit((values) =>
         register.mutate({ ...values, timezone: browserTimeZone() }),

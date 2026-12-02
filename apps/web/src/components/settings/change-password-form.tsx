@@ -36,6 +36,7 @@ export function ChangePasswordForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit(({ currentPassword, newPassword }) =>
         change.mutate({ currentPassword, newPassword }),

@@ -24,9 +24,16 @@ The Next.js dev server proxies `/api/*` to the API, so the app runs on a single 
 
 ```bash
 cp .env.example .env    # set DOMAIN=localhost and a hex POSTGRES_PASSWORD
-docker compose up --detach --build --wait
-pnpm test:e2e           # Playwright against https://localhost (Caddy's local CA)
-docker compose down
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --detach --build --wait
+pnpm test:e2e           # Playwright against https://localhost (Caddy's local CA); mail via Mailpit on :8026
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml down
+```
+
+The e2e overlay adds Mailpit and raises rate limits. To run the tests against `pnpm dev` instead:
+
+```bash
+RATE_LIMIT_MULTIPLIER=20 pnpm dev
+E2E_BASE_URL=http://localhost:3000 E2E_MAILPIT_URL=http://localhost:8025 pnpm test:e2e
 ```
 
 ## Workspace
