@@ -199,7 +199,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `test-vectors.json` with cases for every unit, recipes (automatic and fixed weight, `ml` ingredients), and rounding (2 × 60 g egg at 143 kcal → exactly 171.6).
   - Recipe math is pure, so it is built and tested now even though recipes ship in M6.
 
-- [ ] **M3.2 Food schemas** · S · §3.2, §4.1, §6.3
+- [x] **M3.2 Food schemas** · S · §3.2, §4.1, §6.3
   - Shared Zod schemas: food create/update, food response, list query (`q`, `kind`, `archived`, `page`, `size`), paginated list.
   - Rules: limits, macro sum ≤ 101 for `g` foods only, label requires size, default unit = base unit or `piece`, `calories100: null` → filled from macros.
 
