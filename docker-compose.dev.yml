@@ -1,6 +1,9 @@
 # Local development services: Postgres and Mailpit (catches all outgoing email).
 # Usage: docker compose -f docker-compose.dev.yml up -d
 # Postgres is published on 5433 so it doesn't clash with a locally installed Postgres on 5432.
+# Its own project name keeps it separate from the production stack in docker-compose.yml.
+name: ember-dev
+
 services:
   db:
     image: postgres:18

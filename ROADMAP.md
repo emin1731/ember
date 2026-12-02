@@ -110,7 +110,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Vitest + React Testing Library configured.
   - Done when: `pnpm dev` serves a page that calls `/api/health` through the rewrite.
 
-- [ ] **M1.8 Production build check** · M · §11
+- [x] **M1.8 Production build check** · M · §11
   - Dockerfiles for API (`pnpm --filter @ember/api deploy --prod`, runs `migrate.js` then `main.js`) and web (standalone), both non-root on `node:26-alpine`.
   - `docker-compose.yml` and `deploy/Caddyfile` from §11, runnable locally with `DOMAIN=localhost`.
   - Playwright installed with one smoke test: open the home page against the production stack and fail on any CSP violation in the console.

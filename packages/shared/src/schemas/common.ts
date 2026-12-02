@@ -1,3 +1,4 @@
+import '../zod-setup.js';
 import { z } from 'zod';
 
 /** Problem `type` values from spec §6. The frontend switches on these. */

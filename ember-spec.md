@@ -843,7 +843,7 @@ Every user's data is isolated by scoping each database query to the session's us
   - **Caddy** (all responses): HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`.
   - **Next.js proxy** (pages): a Content-Security-Policy with a fresh nonce per request:
     `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`.
-    A nonce is required because the App Router puts inline scripts in every page; a plain `script-src 'self'` would stop the app from loading. `'unsafe-inline'` for styles covers inline styles set by React and Recharts. Development adds `'unsafe-eval'` for hot reload. Pages are rendered per request, which suits a fully logged-in app.
+    A nonce is required because the App Router puts inline scripts in every page; a plain `script-src 'self'` would stop the app from loading. In browsers, Zod runs with `jitless: true` (set in `@ember/shared`), because its `new Function` capability probe would otherwise be reported as a CSP violation. `'unsafe-inline'` for styles covers inline styles set by React and Recharts. Development adds `'unsafe-eval'` for hot reload. Pages are rendered per request, which suits a fully logged-in app.
   - **API** (helmet): `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, plus helmet's defaults.
 
 **Abuse controls**
@@ -1025,7 +1025,7 @@ services:
       NODE_OPTIONS: --max-old-space-size=384
     mem_limit: 512m
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health || exit 1"]
       interval: 10s
       retries: 6
       start_period: 20s
@@ -1095,7 +1095,7 @@ The Content-Security-Policy is not set here: the Next.js proxy sets it for pages
 **Docker images**
 
 - **API:** multi-stage build on `node:26-alpine`.
-  - Build stage: `pnpm install --frozen-lockfile`, build `@ember/shared` and the API, then `pnpm deploy --filter api --prod` to get a pruned folder with only production dependencies.
+  - Build stage: install pnpm with npm (Node 26 no longer bundles corepack), `pnpm install --frozen-lockfile`, build `@ember/shared` and the API, then `pnpm --filter @ember/api deploy --prod` to get a pruned folder with `dist/`, `drizzle/` and only production dependencies.
   - Runtime stage: runs as the non-root `node` user. The command is `node dist/db/migrate.js && node dist/main.js`, so migrations finish before the server accepts requests.
 - **Web:** multi-stage build on `node:26-alpine` with Next.js `output: 'standalone'` (tracing root at the repository root), running `node apps/web/server.js` as the non-root `node` user.
 
