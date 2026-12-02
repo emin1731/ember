@@ -7,6 +7,7 @@ import {
   roundHalfUp,
   scale,
   sumStored,
+  toPrecise,
   toStored,
   UnitNotAllowedError,
   type CopyEntriesRequest,
@@ -25,6 +26,7 @@ import { problems } from '../common/problems.js';
 import type { DbExecutor } from '../db/db.tokens.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
 import { FoodsRepository, type FoodRow } from '../foods/foods.repository.js';
+import { RecipesService } from '../foods/recipes.service.js';
 import { GoalsRepository } from '../goals/goals.repository.js';
 import { toGoalSnapshot } from '../goals/goals.service.js';
 import {
@@ -61,6 +63,7 @@ export class EntriesService {
     private readonly entries: EntriesRepository,
     private readonly foods: FoodsRepository,
     private readonly goals: GoalsRepository,
+    private readonly recipes: RecipesService,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -82,37 +85,67 @@ export class EntriesService {
     return { date, meals, totals: sumStored(entries), goal: goal ? toGoalSnapshot(goal) : null };
   }
 
-  /** Logs a food: copies its nutrition into the entry and computes the totals from that copy. */
+  /**
+   * Logs a food or a recipe: copies its nutrition into the entry and computes the totals from
+   * that copy, so later changes to the food or recipe never touch the entry (spec §4).
+   */
   async create(user: AuthUser, request: CreateEntryRequest): Promise<EntryResponse> {
     this.assertWritableDate(user, request.date, 'date');
     const food = await this.foods.findById(user.id, request.foodId);
     if (!food) throw problems.notFound();
     if (food.archivedAt) throw problems.foodArchived();
-    if (food.kind === 'RECIPE') {
-      throw problems.field('foodId', 'Recipes cannot be logged yet'); // Recipe entries: roadmap M6.3
-    }
 
-    const snapshot = foodSnapshot(food);
-    const values = {
-      entryType: 'FOOD' as const,
-      foodId: food.id,
-      name: food.name,
-      baseUnit: food.baseUnit,
-      calories100: food.calories100,
-      protein100: food.protein100,
-      carbs100: food.carbs100,
-      fat100: food.fat100,
-      pieceSize: food.pieceSize,
-      pieceLabel: food.pieceLabel,
-      servingSize: null,
-      ...this.logged(snapshot, request.quantity, request.unit),
-    };
+    const values =
+      food.kind === 'RECIPE'
+        ? await this.recipeEntryValues(user, food, request)
+        : {
+            entryType: 'FOOD' as const,
+            foodId: food.id,
+            name: food.name,
+            baseUnit: food.baseUnit,
+            calories100: food.calories100,
+            protein100: food.protein100,
+            carbs100: food.carbs100,
+            fat100: food.fat100,
+            pieceSize: food.pieceSize,
+            pieceLabel: food.pieceLabel,
+            servingSize: null,
+            ...this.logged(foodSnapshot(food), request.quantity, request.unit),
+          };
 
     return this.uow.run(async (tx) => {
       const row = await this.insertAtEnd(user, request.date, request.meal, values, tx);
       await this.foods.touchLastUsed(user.id, [food.id], tx);
       return toEntryResponse(row);
     });
+  }
+
+  /**
+   * A recipe entry: the snapshot keeps the computed per-100 g values and serving size with 6
+   * decimals; the totals come from the exact values, so 1 serving matches the hand calculation.
+   */
+  private async recipeEntryValues(user: AuthUser, recipe: FoodRow, request: CreateEntryRequest) {
+    const { computed } = await this.recipes.compute(user, recipe);
+    if (!computed) throw problems.field('foodId', 'This recipe has no ingredients');
+    const per100 = toPrecise(computed.per100);
+    return {
+      entryType: 'RECIPE' as const,
+      foodId: recipe.id,
+      name: recipe.name,
+      baseUnit: 'g' as const,
+      calories100: str(per100.calories),
+      protein100: str(per100.protein),
+      carbs100: str(per100.carbs),
+      fat100: str(per100.fat),
+      pieceSize: null,
+      pieceLabel: null,
+      servingSize: str(roundHalfUp(computed.servingSize, 6)),
+      ...this.logged(
+        { kind: 'RECIPE', per100: computed.per100, servingSize: computed.servingSize },
+        request.quantity,
+        request.unit,
+      ),
+    };
   }
 
   /** Logs raw calories (and optional macros) without a food. */

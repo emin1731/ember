@@ -306,7 +306,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Enforce on `PUT /foods/{id}`: base-unit change or removing a piece size used in pieces → `409 food-in-use` with the recipe list; changing values is allowed.
   - Tests for both rules, including recipes that are archived.
 
-- [ ] **M6.3 Recipe entries** · M · §4, §6.4
+- [x] **M6.3 Recipe entries** · M · §4, §6.4
   - Snapshot for recipes (computed per-100, serving size, base unit `g`); units `g` and `serving`.
   - Tests: 1 serving = cooked weight ÷ servings; with automatic weight, an ingredient edit changes new entries only.
   - Extend the account-deletion test with recipes.

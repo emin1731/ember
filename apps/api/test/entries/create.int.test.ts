@@ -123,14 +123,16 @@ describe('POST /api/entries', () => {
     expect(tooMuch.body.errors[0].field).toBe('quantity');
   });
 
-  it('refuses archived foods and (until M6) recipes', async () => {
+  it('refuses archived foods, and recipes without ingredients', async () => {
     const egg = await seedFood(app, user);
     await pool.query('UPDATE foods SET archived_at = now() WHERE id = $1', [egg.id]);
     const archived = await log({ foodId: egg.id, quantity: 1, unit: 'piece' }).expect(409);
     expect(archived.body.type).toBe('/problems/food-archived');
 
-    const recipeId = await seedRecipe(pool, user.id, 'Omelette', []);
-    await log({ foodId: recipeId, quantity: 1, unit: 'serving' }).expect(400);
+    // Only possible through SQL: the API requires at least one ingredient.
+    const recipeId = await seedRecipe(pool, user.id, 'Empty', []);
+    const empty = await log({ foodId: recipeId, quantity: 1, unit: 'serving' }).expect(400);
+    expect(empty.body.errors[0].message).toBe('This recipe has no ingredients');
   });
 
   it("404s for an unknown or another user's food", async () => {
