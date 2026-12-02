@@ -3,11 +3,14 @@ import {
   baseAmount,
   isDateInBounds,
   LIMITS,
+  MEALS,
   roundHalfUp,
   scale,
+  sumStored,
   toStored,
   UnitNotAllowedError,
   type CreateEntryRequest,
+  type DayResponse,
   type EntryResponse,
   type Loggable,
   type QuickEntryRequest,
@@ -46,6 +49,19 @@ export class EntriesService {
     private readonly foods: FoodsRepository,
     private readonly uow: UnitOfWork,
   ) {}
+
+  /**
+   * A day's log: all four meals in order with their entries and subtotals, and the day's totals.
+   * Totals are sums of the stored entry totals (spec §4). Any valid date can be read.
+   */
+  async day(user: AuthUser, date: string): Promise<DayResponse> {
+    const entries = (await this.entries.listForDay(user.id, date)).map(toEntryResponse);
+    const meals = MEALS.map((meal) => {
+      const items = entries.filter((e) => e.meal === meal);
+      return { meal, entries: items, totals: sumStored(items) };
+    });
+    return { date, meals, totals: sumStored(entries), goal: null }; // goal: roadmap M5.1
+  }
 
   /** Logs a food: copies its nutrition into the entry and computes the totals from that copy. */
   async create(user: AuthUser, request: CreateEntryRequest): Promise<EntryResponse> {

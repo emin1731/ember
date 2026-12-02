@@ -235,7 +235,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `POST /entries/quick` (macros default to 0).
   - Recipe entries come in M6.3.
 
-- [ ] **M4.2 Day endpoint** · M · §6.4
+- [x] **M4.2 Day endpoint** · M · §6.4
   - `GET /entries/day/{date}`: all four meals always present, entries with `units`, meal and day totals summed from stored values, `goal: null` (filled in M5.1).
 
 - [ ] **M4.3 Edit and delete** · M · §3.4, §6.4
