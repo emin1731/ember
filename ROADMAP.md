@@ -253,7 +253,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `/day/[date]`: `DateNavigator` (arrows, Today, calendar, date bounds), `DailySummary` and `MacroProgress` (consumed only until M5), `MealSection`, `EntryRow`.
   - Two columns from 768 px, single column below.
 
-- [ ] **M4.7 Web: add food flow** · L · §8.3
+- [x] **M4.7 Web: add food flow** · L · §8.3
   - `AddFoodDialog`: autofocused search, recent foods, results with recipe badge, "Create '…'" with a compact food form that returns to the quantity step.
   - `QuantityInput`: unit selector limited to valid units, default unit pre-selected, `inputmode="decimal"`, live preview from the shared calculator.
   - Optimistic create in the `['day', date]` cache, replaced by the server response.

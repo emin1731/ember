@@ -7,8 +7,8 @@ import {
 } from '@ember/shared';
 import { apiFetch } from './client';
 
-/** The Foods page filter: active foods, active recipes, or everything archived. */
-export type FoodFilter = 'FOOD' | 'RECIPE' | 'ARCHIVED';
+/** Active foods, active recipes, everything archived, or all active items (add-food search). */
+export type FoodFilter = 'FOOD' | 'RECIPE' | 'ARCHIVED' | 'ALL';
 
 export interface FoodListParams {
   q?: string;
@@ -22,7 +22,7 @@ function listQuery({ q, filter, page, size }: FoodListParams): string {
   if (size) params.set('size', String(size));
   if (q) params.set('q', q);
   if (filter === 'ARCHIVED') params.set('archived', 'true');
-  else params.set('kind', filter);
+  else if (filter !== 'ALL') params.set('kind', filter);
   return params.toString();
 }
 

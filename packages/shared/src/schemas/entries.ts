@@ -48,14 +48,19 @@ const quickMacro = decimalSchema({ max: LIMITS.quickAdd.macroMax })
   .optional()
   .transform((v) => v ?? 0);
 
-export const quickEntryRequestSchema = z.strictObject({
-  date: isoDateSchema,
-  meal: mealSchema,
+/** What a quick add records (the quick-add form validates exactly these). */
+export const quickEntryFieldsSchema = z.strictObject({
   name: quickName,
   calories: quickCalories,
   protein: quickMacro,
   carbs: quickMacro,
   fat: quickMacro,
+});
+export type QuickEntryFields = z.output<typeof quickEntryFieldsSchema>;
+
+export const quickEntryRequestSchema = quickEntryFieldsSchema.extend({
+  date: isoDateSchema,
+  meal: mealSchema,
 });
 export type QuickEntryRequestInput = z.input<typeof quickEntryRequestSchema>;
 export type QuickEntryRequest = z.output<typeof quickEntryRequestSchema>;

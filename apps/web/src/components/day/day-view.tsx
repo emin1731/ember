@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { dayKey, entriesApi } from '@/lib/api/entries';
 import { useMe } from '@/lib/api/queries';
 import { errorMessage } from '@/lib/forms';
+import { AddFoodDialog } from './add-food-dialog';
 import { DailySummary, MacroProgress } from './daily-summary';
 import { DateNavigator } from './date-navigator';
 import { MealSection } from './meal-section';
@@ -19,7 +20,7 @@ export function DayView({ date }: { date: string }) {
     queryKey: dayKey(date),
     queryFn: ({ signal }) => entriesApi.day(date, signal),
   });
-  const [, setAddingTo] = useState<Meal | null>(null);
+  const [addingTo, setAddingTo] = useState<Meal | null>(null);
   const [, setEditing] = useState<EntryResponse | null>(null);
 
   if (!me) return null;
@@ -53,6 +54,7 @@ export function DayView({ date }: { date: string }) {
           </div>
         </div>
       )}
+      <AddFoodDialog date={date} meal={addingTo} onClose={() => setAddingTo(null)} />
     </main>
   );
 }
