@@ -16,6 +16,7 @@ import { CopyDialog, type CopyTarget } from './copy-dialog';
 import { DailySummary, MacroProgress } from './daily-summary';
 import { DateNavigator } from './date-navigator';
 import { EntryEditor } from './entry-editor';
+import { GoalsPrompt } from './goals-prompt';
 import { MealSection } from './meal-section';
 
 /** The daily dashboard (spec §3.5): one column on phones, meals left and summary right from 768 px. */
@@ -48,6 +49,9 @@ export function DayView({ date }: { date: string }) {
           />
         }
       />
+      <div className="mt-4 empty:hidden">
+        <GoalsPrompt />
+      </div>
       {day.isPending ? (
         <div className="flex justify-center py-12 text-ink-muted">
           <Spinner />

@@ -285,7 +285,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M5.2 Web: goals page** · M · §3.6
   - `/goals`: form with effective date and the 4/4/9 consistency hint; history list with delete.
 
-- [ ] **M5.3 Web: dashboard progress and first-login prompt** · S · §3.5
+- [x] **M5.3 Web: dashboard progress and first-login prompt** · S · §3.5
   - Remaining calories (red + label when over), macro progress bars, prompt to set goals when the user has none.
 
 ---
