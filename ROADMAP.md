@@ -180,7 +180,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `proxy.ts`: redirect app routes to `/login?next=…` when the cookie is missing; never redirect away from auth pages.
   - `(app)` layout: loads `/me`; `401` → `/login`, unverified → `/verify-pending`. `AppShell` with sidebar (desktop) and bottom tabs (mobile). `/` → `/day/<today>`. Empty dashboard placeholder.
 
-- [ ] **M2.11 Web: settings page** · M · §8.1
+- [x] **M2.11 Web: settings page** · M · §8.1
   - Profile, timezone (searchable IANA list), password change, email change, log out everywhere, delete account (password confirmation). Export button arrives in M7.6.
 
 - [ ] **M2.12 Auth end-to-end** · S · §12

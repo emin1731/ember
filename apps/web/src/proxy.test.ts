@@ -9,7 +9,9 @@ describe('proxy', () => {
   it('sends app pages without a session cookie to login, keeping the target', () => {
     const res = proxy(request('/settings?tab=profile'));
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('http://web:3000/login?next=%2Fsettings%3Ftab%3Dprofile');
+    expect(res.headers.get('location')).toBe(
+      'http://web:3000/login?next=%2Fsettings%3Ftab%3Dprofile',
+    );
   });
 
   it('lets public pages through without a session', () => {
