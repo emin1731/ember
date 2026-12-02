@@ -51,4 +51,8 @@ export class TokenService {
   invalidateUnused(userId: string, type: AuthTokenType, db?: DbExecutor): Promise<void> {
     return this.tokens.invalidateUnused(userId, type, db);
   }
+
+  deleteCreatedBefore(cutoff: Date): Promise<number> {
+    return this.tokens.deleteCreatedBefore(cutoff);
+  }
 }

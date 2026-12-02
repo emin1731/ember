@@ -170,7 +170,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `PATCH /account` (display name, timezone validated with `isValidTimeZone`), `POST /account/password` (keeps only the current session), `POST /account/email` + `POST /account/email/confirm`, `DELETE /account`.
   - Tests: email change only applies after confirm and notifies the old address; a taken new address gets the same `202`; account deletion with data leaves no rows (extended in M6 with recipes).
 
-- [ ] **M2.9 Cleanup job** · S · §9 ∥
+- [x] **M2.9 Cleanup job** · S · §9 ∥
   - Daily `@nestjs/schedule` job: delete expired sessions, auth tokens older than 7 days, unverified users older than 7 days.
   - Test by calling the job method directly against seeded data.
 
