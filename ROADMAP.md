@@ -194,7 +194,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** foods can be created, searched, edited and archived, shared calculator tests pass, and isolation tests pass.
 
-- [ ] **M3.1 NutritionCalculator** · M · §4
+- [x] **M3.1 NutritionCalculator** · M · §4
   - In `@ember/shared/nutrition`: allowed units per food/recipe, base amount, per-100 scaling, recipe computation (effective cooked weight, per-100, serving size, per serving, total), kcal from macros, rounding helpers. decimal.js throughout.
   - `test-vectors.json` with cases for every unit, recipes (automatic and fixed weight, `ml` ingredients), and rounding (2 × 60 g egg at 143 kcal → exactly 171.6).
   - Recipe math is pure, so it is built and tested now even though recipes ship in M6.

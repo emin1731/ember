@@ -1,0 +1,141 @@
+{
+  "$comment": "Hand-calculated nutrition cases (spec §4). Expected values are as stored: 2 decimals, half-up. The API and web tests reuse this file.",
+  "foods": {
+    "egg": {
+      "kind": "FOOD",
+      "baseUnit": "g",
+      "per100": { "calories": 143, "protein": 12.6, "carbs": 0.7, "fat": 9.5 },
+      "pieceSize": 60
+    },
+    "milk": {
+      "kind": "FOOD",
+      "baseUnit": "ml",
+      "per100": { "calories": 64, "protein": 3.4, "carbs": 4.8, "fat": 3.6 }
+    },
+    "cola": {
+      "kind": "FOOD",
+      "baseUnit": "ml",
+      "per100": { "calories": 42, "protein": 0, "carbs": 10.6, "fat": 0 },
+      "pieceSize": 330
+    },
+    "oats": {
+      "kind": "FOOD",
+      "baseUnit": "g",
+      "per100": { "calories": 379, "protein": 13.2, "carbs": 67.7, "fat": 6.5 }
+    },
+    "precise": {
+      "kind": "FOOD",
+      "baseUnit": "g",
+      "per100": { "calories": 333.33, "protein": 1.11, "carbs": 2.22, "fat": 0.05 }
+    },
+    "halves": {
+      "kind": "FOOD",
+      "baseUnit": "g",
+      "per100": { "calories": 0.01, "protein": 0.03, "carbs": 0.05, "fat": 0.07 }
+    }
+  },
+  "logged": [
+    {
+      "name": "2 eggs by the piece (spec example)",
+      "food": "egg",
+      "quantity": 2,
+      "unit": "piece",
+      "baseAmount": 120,
+      "expected": { "calories": 171.6, "protein": 15.12, "carbs": 0.84, "fat": 11.4 }
+    },
+    {
+      "name": "half an egg",
+      "food": "egg",
+      "quantity": 0.5,
+      "unit": "piece",
+      "baseAmount": 30,
+      "expected": { "calories": 42.9, "protein": 3.78, "carbs": 0.21, "fat": 2.85 }
+    },
+    {
+      "name": "eggs by weight",
+      "food": "egg",
+      "quantity": 150,
+      "unit": "g",
+      "baseAmount": 150,
+      "expected": { "calories": 214.5, "protein": 18.9, "carbs": 1.05, "fat": 14.25 }
+    },
+    {
+      "name": "milk in ml",
+      "food": "milk",
+      "quantity": 250,
+      "unit": "ml",
+      "baseAmount": 250,
+      "expected": { "calories": 160, "protein": 8.5, "carbs": 12, "fat": 9 }
+    },
+    {
+      "name": "a can (ml piece)",
+      "food": "cola",
+      "quantity": 1,
+      "unit": "piece",
+      "baseAmount": 330,
+      "expected": { "calories": 138.6, "protein": 0, "carbs": 34.98, "fat": 0 }
+    },
+    {
+      "name": "3-decimal quantity",
+      "food": "precise",
+      "quantity": 33.333,
+      "unit": "g",
+      "baseAmount": 33.333,
+      "expected": { "calories": 111.11, "protein": 0.37, "carbs": 0.74, "fat": 0.02 }
+    },
+    {
+      "name": "halves round up, not to even",
+      "food": "halves",
+      "quantity": 50,
+      "unit": "g",
+      "baseAmount": 50,
+      "expected": { "calories": 0.01, "protein": 0.02, "carbs": 0.03, "fat": 0.04 }
+    }
+  ],
+  "notAllowed": [
+    { "name": "grams of an ml food", "food": "milk", "unit": "g" },
+    { "name": "ml of a g food", "food": "egg", "unit": "ml" },
+    { "name": "pieces without a piece size", "food": "oats", "unit": "piece" },
+    { "name": "servings of a food", "food": "egg", "unit": "serving" }
+  ],
+  "recipes": [
+    {
+      "name": "oatmeal with a weighed cooked weight",
+      "ingredients": [
+        { "food": "oats", "quantity": 80, "unit": "g" },
+        { "food": "milk", "quantity": 250, "unit": "ml" },
+        { "food": "egg", "quantity": 1, "unit": "piece" }
+      ],
+      "cookedWeightG": 420,
+      "servings": 2,
+      "expected": {
+        "cookedWeightG": 420,
+        "cookedWeightAuto": false,
+        "servingSize": 210,
+        "total": { "calories": 549, "protein": 26.62, "carbs": 66.58, "fat": 19.9 },
+        "per100": { "calories": 130.71, "protein": 6.34, "carbs": 15.85, "fat": 4.74 },
+        "perServing": { "calories": 274.5, "protein": 13.31, "carbs": 33.29, "fat": 9.95 },
+        "oneServingLogged": { "calories": 274.5, "protein": 13.31, "carbs": 33.29, "fat": 9.95 }
+      }
+    },
+    {
+      "name": "the same oatmeal with automatic cooked weight (ml counted as g)",
+      "ingredients": [
+        { "food": "oats", "quantity": 80, "unit": "g" },
+        { "food": "milk", "quantity": 250, "unit": "ml" },
+        { "food": "egg", "quantity": 1, "unit": "piece" }
+      ],
+      "cookedWeightG": null,
+      "servings": 2,
+      "expected": {
+        "cookedWeightG": 390,
+        "cookedWeightAuto": true,
+        "servingSize": 195,
+        "total": { "calories": 549, "protein": 26.62, "carbs": 66.58, "fat": 19.9 },
+        "per100": { "calories": 140.77, "protein": 6.83, "carbs": 17.07, "fat": 5.1 },
+        "perServing": { "calories": 274.5, "protein": 13.31, "carbs": 33.29, "fat": 9.95 },
+        "oneServingLogged": { "calories": 274.5, "protein": 13.31, "carbs": 33.29, "fat": 9.95 }
+      }
+    }
+  ]
+}
