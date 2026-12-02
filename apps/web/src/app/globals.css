@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Design tokens (spec §8.4): light theme only, one accent colour, neutral greys, red only for
+   over-goal values. */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #fafaf9;
+  --color-ink: #1c1917;
+  --color-ink-muted: #78716c;
+  --color-line: #e7e5e4;
+  --color-accent: #ea580c;
+  --color-accent-strong: #c2410c;
+  --color-danger: #dc2626;
+
+  --radius-card: 0.75rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}

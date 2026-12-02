@@ -102,7 +102,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `@Public()` and `@AllowUnverified()` decorators; guard order wired as in §10 (the session and verified guards are filled in by M2.2).
   - Tests: missing header → `403 csrf`; foreign `Origin` → `403`; `GET` without header → allowed.
 
-- [ ] **M1.7 Web skeleton** · M · §8
+- [x] **M1.7 Web skeleton** · M · §8
   - Next.js 16 App Router, React 19, Tailwind v4 (`@import "tailwindcss"` + `@theme` tokens: accent, greys, red for over-goal), lucide-react, TanStack Query provider.
   - `next.config.ts`: `output: 'standalone'`, `outputFileTracingRoot` at the repository root, `/api/*` → `localhost:8080` rewrite in development only.
   - `src/proxy.ts`: per-request CSP nonce with the policy from §9 (`'unsafe-eval'` added in development only). The cookie redirect comes in M2.10.
