@@ -97,7 +97,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Testcontainers helper: one Postgres 18 container per test run, migrations applied, tables truncated between tests.
   - Tests: migration applies on an empty database; a few constraints reject bad rows (food without macros, `piece` default unit without a piece size, quick entry with a `food_id`).
 
-- [ ] **M1.6 Request guards** · M · §6, §9
+- [x] **M1.6 Request guards** · M · §6, §9
   - `CsrfGuard`: non-GET/HEAD requests need `X-Requested-With: ember`; `Origin`, if present, must equal `APP_BASE_URL`; `Sec-Fetch-Site`, if present, must be `same-origin`.
   - `@Public()` and `@AllowUnverified()` decorators; guard order wired as in §10 (the session and verified guards are filled in by M2.2).
   - Tests: missing header → `403 csrf`; foreign `Origin` → `403`; `GET` without header → allowed.
