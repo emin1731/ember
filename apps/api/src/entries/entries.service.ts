@@ -9,8 +9,10 @@ import {
   sumStored,
   toStored,
   UnitNotAllowedError,
+  type CopyEntriesRequest,
   type CreateEntryRequest,
   type DayResponse,
+  type EntryListResponse,
   type EntryResponse,
   type Loggable,
   type QuickEntryRequest,
@@ -165,6 +167,40 @@ export class EntriesService {
         values.position = (await this.entries.maxPosition(user.id, date, meal, tx)) + 1;
       }
       return toEntryResponse((await this.entries.update(user.id, id, values, tx))!);
+    });
+  }
+
+  /**
+   * Copies a meal (into `toMeal`, default the same meal) or a whole day (into the same meals) to
+   * another date. Copies keep their snapshots and totals and go after the target meal's entries.
+   */
+  async copy(user: AuthUser, request: CopyEntriesRequest): Promise<EntryListResponse> {
+    const toMeal = request.fromMeal ? (request.toMeal ?? request.fromMeal) : undefined;
+    if (request.fromDate === request.toDate && (!request.fromMeal || toMeal === request.fromMeal)) {
+      throw problems.field('toDate', 'Choose a different day or meal to copy to');
+    }
+    this.assertWritableDate(user, request.toDate, 'toDate');
+
+    const source = await this.entries.listForDay(user.id, request.fromDate, request.fromMeal);
+    if (source.length === 0) return { items: [] };
+
+    return this.uow.run(async (tx) => {
+      await this.assertRoomFor(user, request.toDate, source.length, tx);
+      const nextPosition = new Map<Meal, number>();
+      const values: EntryValues[] = [];
+      for (const entry of source) {
+        const meal = toMeal ?? entry.meal;
+        const position =
+          nextPosition.get(meal) ??
+          (await this.entries.maxPosition(user.id, request.toDate, meal, tx)) + 1;
+        nextPosition.set(meal, position + 1);
+        const { id: _id, userId: _userId, createdAt: _c, updatedAt: _u, ...copied } = entry;
+        values.push({ ...copied, logDate: request.toDate, meal, position });
+      }
+      const rows = await this.entries.insertMany(user.id, values, tx);
+      const foodIds = [...new Set(source.flatMap((e) => (e.foodId ? [e.foodId] : [])))];
+      await this.foods.touchLastUsed(user.id, foodIds, tx);
+      return { items: rows.map(toEntryResponse) };
     });
   }
 

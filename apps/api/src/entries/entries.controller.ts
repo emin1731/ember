@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import type { DayResponse, EntryResponse } from '@ember/shared';
+import type { DayResponse, EntryListResponse, EntryResponse } from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { DateParamPipe } from '../common/date-param.pipe.js';
 import { IdParamPipe } from '../common/id-param.pipe.js';
-import { CreateEntryDto, QuickEntryDto, UpdateEntryDto } from './entries.dto.js';
+import { CopyEntriesDto, CreateEntryDto, QuickEntryDto, UpdateEntryDto } from './entries.dto.js';
 import { EntriesService } from './entries.service.js';
 
 @Controller('entries')
@@ -27,6 +27,11 @@ export class EntriesController {
   @Post('quick')
   createQuick(@CurrentUser() user: AuthUser, @Body() body: QuickEntryDto): Promise<EntryResponse> {
     return this.entries.createQuick(user, body);
+  }
+
+  @Post('copy')
+  copy(@CurrentUser() user: AuthUser, @Body() body: CopyEntriesDto): Promise<EntryListResponse> {
+    return this.entries.copy(user, body);
   }
 
   @Patch(':id')

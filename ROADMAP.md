@@ -243,7 +243,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `DELETE /entries/{id}`.
   - Test: editing the food after logging changes nothing in the entry or the day totals.
 
-- [ ] **M4.4 Copy** · M · §3.4, §6.4
+- [x] **M4.4 Copy** · M · §3.4, §6.4
   - `POST /entries/copy`: meal or whole day, appended, snapshots copied as-is, `last_used_at` updated for non-archived foods, same-source-and-target rejected, daily limit respected.
 
 - [ ] **M4.5 Recent foods** · S · §6.3 ∥
