@@ -11,14 +11,17 @@ interface MailpitSearch {
 }
 
 /**
- * Waits for the newest email to `to` whose subject contains `subject`, and returns the path and
- * query of its first link to `path` (e.g. `/verify-email?token=…`), so it works on any base URL.
+ * Waits until at least `count` emails to `to` with `subject` arrived, and returns the path and
+ * query of the first link to `path` (e.g. `/verify-email?token=…`) in the newest one, so it works
+ * on any base URL. Pass `count` when an earlier email with the same subject exists, or the newest
+ * one may not have arrived yet.
  */
 export async function linkFromEmail(
   request: APIRequestContext,
   to: string,
   subject: string,
   path: string,
+  count = 1,
 ): Promise<string> {
   let link: string | undefined;
   await expect
@@ -30,7 +33,7 @@ export async function linkFromEmail(
           })
         ).json()) as MailpitSearch;
         const newest = search.messages[0];
-        if (!newest) return undefined;
+        if (!newest || search.messages.length < count) return undefined;
         const message = (await (
           await request.get(`${MAILPIT_URL}/api/v1/message/${newest.ID}`)
         ).json()) as { Text: string };

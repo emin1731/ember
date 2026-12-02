@@ -1,6 +1,10 @@
 import { expect, test } from './fixtures';
 
+/** CSP without 'unsafe-eval' and Caddy's headers exist only on the production stack, not `pnpm dev`. */
+const productionStack = (process.env.E2E_BASE_URL ?? 'https://localhost').startsWith('https://');
+
 test('the app opens on the login page under a nonce-based CSP', async ({ page }) => {
+  test.skip(!productionStack, 'production stack only');
   const response = await page.goto('/');
   await expect(page).toHaveURL(/\/login$/);
   expect(response?.status()).toBe(200);
@@ -23,6 +27,7 @@ test('every page response has a different nonce', async ({ request }) => {
 });
 
 test('Caddy adds the security headers', async ({ request }) => {
+  test.skip(!productionStack, 'production stack only');
   const headers = (await request.get('/login')).headers();
   expect(headers['strict-transport-security']).toContain('max-age=31536000');
   expect(headers['x-content-type-options']).toBe('nosniff');

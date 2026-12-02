@@ -54,7 +54,7 @@ test('an unverified user is held at the verify page until the link is opened', a
   await expect(page.getByText('We sent you a new link.')).toBeVisible();
 
   // Opening the newest link while logged in goes straight into the app.
-  await page.goto(await linkFromEmail(request, email, 'Confirm your email', '/verify-email'));
+  await page.goto(await linkFromEmail(request, email, 'Confirm your email', '/verify-email', 2));
   await expect(page).toHaveURL(/\/day\/\d{4}-\d{2}-\d{2}$/);
 });
 
