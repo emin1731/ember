@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PG_POOL } from '../src/db/db.module.js';
+import { PG_POOL } from '../src/db/db.tokens.js';
 import { createPool } from '../src/db/pg.js';
 import { createTestApp } from './setup/app.js';
 

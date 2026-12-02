@@ -19,6 +19,46 @@ export const problems = {
     }),
   notFound: () =>
     new ProblemException({ type: PROBLEM_TYPES.notFound, title: 'Not found', status: 404 }),
+  /** A single validation error on one field. */
+  field: (field: string, message: string) =>
+    new ProblemException({
+      type: PROBLEM_TYPES.validation,
+      title: 'Invalid request',
+      status: 400,
+      errors: [{ field, message }],
+    }),
+  invalidToken: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.invalidToken,
+      title: 'This link is invalid or has expired',
+      status: 400,
+    }),
+  unauthenticated: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.unauthenticated,
+      title: 'Not logged in',
+      status: 401,
+    }),
+  invalidCredentials: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.invalidCredentials,
+      title: 'Invalid email or password',
+      status: 401,
+    }),
+  emailNotVerified: () =>
+    new ProblemException({
+      type: PROBLEM_TYPES.emailNotVerified,
+      title: 'Verify your email address first',
+      status: 403,
+    }),
+  rateLimited: (retryAfterSeconds: number) =>
+    new ProblemException({
+      type: PROBLEM_TYPES.rateLimited,
+      title: 'Too many requests',
+      status: 429,
+      detail: `Try again in ${retryAfterSeconds} seconds`,
+      retryAfter: retryAfterSeconds,
+    }),
   csrf: () =>
     new ProblemException({
       type: PROBLEM_TYPES.csrf,

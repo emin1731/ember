@@ -40,6 +40,30 @@ export default defineConfig(
     },
   },
   {
+    // Data isolation (spec §9): only repositories (and src/db) talk to the database, so every query
+    // goes through a method that is scoped to a user.
+    files: ['apps/api/src/**/*.ts'],
+    ignores: ['apps/api/src/**/*.repository.ts', 'apps/api/src/db/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['drizzle-orm', 'drizzle-orm/*'],
+              message: 'Query the database only from *.repository.ts files.',
+            },
+            {
+              group: ['**/db/db.tokens.js'],
+              importNames: ['DRIZZLE', 'Database'],
+              message: 'Inject the database only into *.repository.ts files.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     extends: [nextPlugin.configs['core-web-vitals'], reactHooks.configs.flat.recommended],
     languageOptions: {

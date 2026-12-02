@@ -249,7 +249,7 @@ All limits live in `@ember/shared/limits.ts`; the Zod schemas and the API servic
 
 | Item | Rule |
 | --- | --- |
-| Password | 10–128 characters; not on the common-password list (top 10,000); not equal to the email |
+| Password | 10–128 characters; not one of the ~9,000 passwords of 10+ characters in a top-100,000 leaked-password list (SecLists, compared case-insensitively); not equal to the email |
 | Display name | 1–60 characters, trimmed |
 | Timezone | A valid IANA timezone name |
 | Food name | 1–100 characters, trimmed; unique among active foods and recipes (case-insensitive) |

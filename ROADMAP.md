@@ -129,8 +129,8 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** a new user can register, verify via Mailpit, log in and reach an empty dashboard; settings changes work; deleting the account removes every row.
 
-- [ ] **M2.1 Password and token primitives** · M · §9
-  - `PasswordService`: argon2id via `@node-rs/argon2` (19 MiB, 2 iterations, parallelism 1), `verify` with a dummy hash for unknown users, common-password check (top 10,000 list bundled with the API), "not equal to email".
+- [x] **M2.1 Password and token primitives** · M · §9
+  - `PasswordService`: argon2id via `@node-rs/argon2` (19 MiB, 2 iterations, parallelism 1), `verify` with a dummy hash for unknown users, common-password check (the 10+ character entries of a top-100,000 list, bundled with the API), "not equal to email".
   - `TokenService`: 32 random bytes base64url, SHA-256 hash, issue (invalidating unused tokens of the same type), consume (single use, expiry, `400 invalid-token`).
   - Shared Zod schemas for every auth and account request (§6.1, §6.2).
   - Unit tests for each rule.

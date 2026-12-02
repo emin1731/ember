@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { HealthIndicatorService } from '@nestjs/terminus';
 import type pg from 'pg';
-import { PG_POOL } from '../db/db.module.js';
+import { PG_POOL } from '../db/db.tokens.js';
 
 const TIMEOUT_MS = 2_000;
 
