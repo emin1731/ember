@@ -162,7 +162,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `POST /auth/login` (new session every time, generic `401 invalid-credentials`), `POST /auth/logout`, `POST /auth/logout-all`, `GET /auth/me`.
   - Tests: unverified user can log in and gets `403` on a protected endpoint; log out everywhere ends a second session.
 
-- [ ] **M2.7 Password reset** · S · §3.1, §6.1
+- [x] **M2.7 Password reset** · S · §3.1, §6.1
   - `POST /auth/forgot-password` (always `204`), `POST /auth/reset-password` (ends all sessions, marks email verified, invalidates other reset tokens).
   - Tests: token works once, expires after 1 hour, old sessions are gone.
 

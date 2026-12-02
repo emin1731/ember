@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { LoginRequest, MeResponse, RegisterRequest } from '@ember/shared';
 import { problems } from '../common/problems.js';
 import { isUniqueViolation } from '../db/db-errors.js';
+import { UnitOfWork } from '../db/unit-of-work.js';
 import { MailService } from '../mail/mail.service.js';
 import { templates } from '../mail/templates.js';
 import { UsersRepository, type UserRow } from '../users/users.repository.js';
@@ -22,12 +23,15 @@ export function toMe(user: AuthUser | UserRow): MeResponse {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly users: UsersRepository,
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
     private readonly sessions: SessionService,
     private readonly mail: MailService,
+    private readonly uow: UnitOfWork,
   ) {}
 
   /**
@@ -89,6 +93,33 @@ export class AuthService {
     if (row) await this.sendVerification(row);
   }
 
+  /**
+   * Always answers the same way and as quickly whether or not the email exists: the token and the
+   * email are created in the background.
+   */
+  forgotPassword(email: string): void {
+    this.sendPasswordReset(email).catch((error: unknown) => {
+      this.logger.error({ err: error }, 'Starting a password reset failed');
+    });
+  }
+
+  /** Sets a new password, marks the email verified (the user proved they own it) and ends all sessions. */
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const pending = await this.tokens.peek(token, 'RESET_PASSWORD');
+    const user = await this.users.findById(pending.userId);
+    if (!user) throw problems.invalidToken();
+    // Check the policy before using the token up, so the user can try another password.
+    this.assertPasswordPolicy(newPassword, user.email, 'newPassword');
+    const passwordHash = await this.passwords.hash(newPassword);
+
+    await this.uow.run(async (tx) => {
+      await this.tokens.consume(token, 'RESET_PASSWORD', tx);
+      await this.users.update(user.id, { passwordHash, emailVerified: true }, tx);
+      await this.tokens.invalidateUnused(user.id, 'RESET_PASSWORD', tx);
+      await this.sessions.revokeAll(user.id, tx);
+    });
+  }
+
   /** Throws a validation problem on `field` when the password breaks the policy. */
   assertPasswordPolicy(password: string, email: string, field: string): void {
     const errors = this.passwords.policyErrors(password, email);
@@ -102,6 +133,16 @@ export class AuthService {
     this.mail.sendInBackground({
       to: user.email,
       ...templates.verifyEmail(user.displayName, this.mail.link('/verify-email', { token })),
+    });
+  }
+
+  private async sendPasswordReset(email: string): Promise<void> {
+    const user = await this.users.findByEmail(email);
+    if (!user) return;
+    const token = await this.tokens.issue(user.id, 'RESET_PASSWORD');
+    await this.mail.send({
+      to: user.email,
+      ...templates.resetPassword(user.displayName, this.mail.link('/reset-password', { token })),
     });
   }
 
