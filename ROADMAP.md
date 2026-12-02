@@ -311,7 +311,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Tests: 1 serving = cooked weight ÷ servings; with automatic weight, an ingredient edit changes new entries only.
   - Extend the account-deletion test with recipes.
 
-- [ ] **M6.4 Web: recipe form** · L · §8.1, §8.2
+- [x] **M6.4 Web: recipe form** · L · §8.1, §8.2
   - `/recipes/new`, `/recipes/[id]`: ingredient picker (non-archived foods), quantity and unit per line, automatic vs fixed cooked weight, servings, live totals per 100 g / per serving / total.
   - Show the `food-in-use` error on the food form with links to the affected recipes.
 

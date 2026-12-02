@@ -2,13 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LIMITS, PROBLEM_TYPES, type FoodRequest } from '@ember/shared';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type FieldError } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
+import { TextLink } from '@/components/ui/text-link';
 import { ApiError } from '@/lib/api/client';
 import { checkCalories, foodFormSchema, type FoodFormValues } from '@/lib/food-form';
 import { applyApiError } from '@/lib/forms';
@@ -55,14 +56,17 @@ export function FoodForm({
   const check = checkCalories(calories, protein, carbs, fat);
   const per = `per 100 ${baseUnit}`;
 
+  const [inUse, setInUse] = useState<{ detail: string; recipes: { id: string; name: string }[] }>();
+
   async function submit(food: FoodRequest) {
+    setInUse(undefined);
     try {
       await onSubmit(food);
     } catch (error) {
       if (error instanceof ApiError && error.type === PROBLEM_TYPES.foodInUse) {
-        const recipes = (error.problem.recipes as { name: string }[] | undefined) ?? [];
-        form.setError('root', {
-          message: `${error.problem.detail ?? error.problem.title} Recipes: ${recipes.map((r) => r.name).join(', ')}.`,
+        setInUse({
+          detail: error.problem.detail ?? error.problem.title,
+          recipes: (error.problem.recipes as { id: string; name: string }[] | undefined) ?? [],
         });
       } else {
         applyApiError(error, form.setError, FIELDS);
@@ -78,6 +82,18 @@ export function FoodForm({
       className="flex flex-col gap-6"
     >
       {errors.root && <Alert tone="error">{errors.root.message}</Alert>}
+      {inUse && (
+        <Alert tone="error">
+          <p>{inUse.detail}</p>
+          <ul className="mt-1 list-disc pl-5">
+            {inUse.recipes.map((recipe) => (
+              <li key={recipe.id}>
+                <TextLink href={`/recipes/${recipe.id}`}>{recipe.name}</TextLink>
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      )}
 
       <div className="flex flex-col gap-4">
         <TextField

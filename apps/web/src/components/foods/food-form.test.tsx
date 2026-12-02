@@ -96,9 +96,10 @@ describe('FoodForm', () => {
     );
     fillEgg();
     fireEvent.click(screen.getByRole('button', { name: 'Create food' }));
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      'Recipes use this food, so its unit cannot change. Recipes: Omelette.',
-    );
+    expect(
+      await screen.findByText('Recipes use this food, so its unit cannot change.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Omelette' }).getAttribute('href')).toBe('/recipes/1');
   });
 
   it('only offers pieces as default unit once a piece size is entered', () => {

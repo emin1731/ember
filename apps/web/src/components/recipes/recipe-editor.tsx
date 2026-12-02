@@ -1,0 +1,147 @@
+'use client';
+
+import type { RecipeRequest } from '@ember/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
+import { useToast } from '@/components/ui/toast';
+import { foodKeys, foodsApi } from '@/lib/api/foods';
+import { errorMessage } from '@/lib/forms';
+import { emptyRecipeForm, formFromDetail } from '@/lib/recipe-form';
+import { RecipeForm } from './recipe-form';
+
+function PageHeader({ title }: { title: string }) {
+  return (
+    <div className="mb-6 flex items-center gap-2">
+      <Link
+        href="/foods"
+        aria-label="Back to foods"
+        className="-ml-2 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
+      >
+        <ArrowLeft aria-hidden className="size-5" />
+      </Link>
+      <h1 className="text-xl font-semibold">{title}</h1>
+    </div>
+  );
+}
+
+export function NewRecipe() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const create = useMutation({ mutationFn: foodsApi.createRecipe });
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-6">
+      <PageHeader title="New recipe" />
+      <RecipeForm
+        initial={emptyRecipeForm()}
+        submitLabel="Create recipe"
+        saving={create.isPending}
+        onSubmit={async (recipe: RecipeRequest) => {
+          const created = await create.mutateAsync(recipe);
+          await queryClient.invalidateQueries({ queryKey: foodKeys.all });
+          toast.show({ message: `Created ${created.name}`, tone: 'success' });
+          router.push('/foods');
+        }}
+      />
+    </main>
+  );
+}
+
+export function EditRecipe({ id }: { id: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const recipe = useQuery({
+    queryKey: foodKeys.detail(id),
+    queryFn: ({ signal }) => foodsApi.getRecipe(id, signal),
+  });
+
+  const done = async (message: string) => {
+    await queryClient.invalidateQueries({ queryKey: foodKeys.all });
+    toast.show({ message, tone: 'success' });
+    router.push('/foods');
+  };
+  const update = useMutation({
+    mutationFn: (body: RecipeRequest) => foodsApi.updateRecipe(id, body),
+  });
+  const archive = useMutation({
+    mutationFn: () => foodsApi.archive(id),
+    onSuccess: () => done(`Archived ${recipe.data?.name ?? 'recipe'}`),
+    onError: (error) => toast.show({ message: errorMessage(error), tone: 'error' }),
+  });
+  const restore = useMutation({
+    mutationFn: () => foodsApi.restore(id),
+    onSuccess: async (restored) => {
+      await queryClient.invalidateQueries({ queryKey: foodKeys.all });
+      toast.show({ message: `Restored ${restored.name}`, tone: 'success' });
+    },
+    onError: (error) => toast.show({ message: errorMessage(error), tone: 'error' }),
+  });
+
+  if (recipe.isPending) {
+    return (
+      <main className="flex justify-center py-12 text-ink-muted">
+        <Spinner />
+      </main>
+    );
+  }
+  if (recipe.isError) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-6">
+        <PageHeader title="Recipe" />
+        <Alert tone="error">{errorMessage(recipe.error)}</Alert>
+      </main>
+    );
+  }
+
+  const item = recipe.data;
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-6">
+      <PageHeader title={item.name} />
+      {item.archived && (
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-line bg-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm">
+            This recipe is archived. It is hidden from search but kept in your history.
+          </p>
+          <Button variant="secondary" loading={restore.isPending} onClick={() => restore.mutate()}>
+            Restore
+          </Button>
+        </div>
+      )}
+      <RecipeForm
+        key={item.updatedAt}
+        initial={formFromDetail(item)}
+        submitLabel="Save changes"
+        saving={update.isPending}
+        onSubmit={async (body) => {
+          const saved = await update.mutateAsync(body);
+          await done(`Saved ${saved.name}`);
+        }}
+      >
+        {!item.archived && (
+          <Button variant="secondary" onClick={() => setConfirmArchive(true)}>
+            Archive
+          </Button>
+        )}
+      </RecipeForm>
+      <ConfirmDialog
+        open={confirmArchive}
+        title={`Archive ${item.name}?`}
+        description="It disappears from search and lists. Your log keeps it, and you can restore it from the Archived filter."
+        confirmLabel="Archive"
+        loading={archive.isPending}
+        onConfirm={() => archive.mutate()}
+        onCancel={() => setConfirmArchive(false)}
+      />
+    </main>
+  );
+}

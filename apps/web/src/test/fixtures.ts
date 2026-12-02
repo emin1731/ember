@@ -16,6 +16,7 @@ export const EGG_FOOD: FoodResponse = {
   pieceLabel: 'egg',
   defaultUnit: 'piece',
   archived: false,
+  recipe: null,
   lastUsedAt: null,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',

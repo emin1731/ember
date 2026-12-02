@@ -2,8 +2,11 @@ import {
   foodListResponseSchema,
   foodRecentResponseSchema,
   foodResponseSchema,
+  recipeDetailResponseSchema,
   type FoodRequestInput,
   type FoodResponse,
+  type RecipeDetailResponse,
+  type RecipeRequestInput,
 } from '@ember/shared';
 import { apiFetch } from './client';
 
@@ -37,6 +40,12 @@ export const foodsApi = {
     apiFetch('/foods', { method: 'POST', body, schema: foodResponseSchema }),
   update: (id: string, body: FoodRequestInput): Promise<FoodResponse> =>
     apiFetch(`/foods/${id}`, { method: 'PUT', body, schema: foodResponseSchema }),
+  getRecipe: (id: string, signal?: AbortSignal) =>
+    apiFetch(`/foods/${id}`, { signal, schema: recipeDetailResponseSchema }),
+  createRecipe: (body: RecipeRequestInput): Promise<RecipeDetailResponse> =>
+    apiFetch('/foods', { method: 'POST', body, schema: recipeDetailResponseSchema }),
+  updateRecipe: (id: string, body: RecipeRequestInput): Promise<RecipeDetailResponse> =>
+    apiFetch(`/foods/${id}`, { method: 'PUT', body, schema: recipeDetailResponseSchema }),
   archive: (id: string) => apiFetch<void>(`/foods/${id}`, { method: 'DELETE' }),
   restore: (id: string): Promise<FoodResponse> =>
     apiFetch(`/foods/${id}/restore`, { method: 'POST', schema: foodResponseSchema }),

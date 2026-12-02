@@ -1,6 +1,6 @@
 'use client';
 
-import { LIMITS, type FoodResponse } from '@ember/shared';
+import { LIMITS, roundHalfUp, type FoodResponse } from '@ember/shared';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
 import { foodKeys, foodsApi, type FoodFilter } from '@/lib/api/foods';
-import { formatKcal } from '@/lib/format';
+import { formatKcal, formatQuantity } from '@/lib/format';
 import { errorMessage } from '@/lib/forms';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value';
 
@@ -43,10 +43,19 @@ export function FoodsPage() {
     <main className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold">Foods</h1>
-        <Link href="/foods/new" className={linkClass}>
-          <Plus aria-hidden className="size-4" />
-          New food
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/recipes/new"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Plus aria-hidden className="size-4" />
+            New recipe
+          </Link>
+          <Link href="/foods/new" className={linkClass}>
+            <Plus aria-hidden className="size-4" />
+            New food
+          </Link>
+        </div>
       </div>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -104,6 +113,9 @@ function describe(food: FoodResponse): string {
   if (food.pieceSize !== null) {
     parts.push(`1 ${food.pieceLabel ?? 'piece'} = ${food.pieceSize} ${food.baseUnit}`);
   }
+  if (food.recipe?.servingSize != null) {
+    parts.push(`1 serving = ${formatQuantity(roundHalfUp(food.recipe.servingSize, 1))} g`);
+  }
   return parts.join(' · ');
 }
 
@@ -157,7 +169,8 @@ function RestoreButton({ food }: { food: FoodResponse }) {
 function EmptyState({ q, filter }: { q: string; filter: FoodFilter }) {
   let message: string;
   if (q) message = `Nothing matches “${q}”.`;
-  else if (filter === 'RECIPE') message = 'No recipes yet.';
+  else if (filter === 'RECIPE')
+    message = 'No recipes yet. Combine foods you cook often into a recipe.';
   else if (filter === 'ARCHIVED') message = 'Nothing is archived.';
   else message = 'Your food library is empty. Add the foods you eat often.';
 
