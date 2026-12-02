@@ -116,7 +116,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Playwright installed with one smoke test: open the home page against the production stack and fail on any CSP violation in the console.
   - Why now, not in M8: it proves that the monorepo packaging and the CSP nonce work in a production build before any feature depends on them. M8 then only finalizes the images.
 
-- [ ] **M1.9 CI pipeline** · S · §12
+- [x] **M1.9 CI pipeline** · S · §12
   - GitHub Actions on every push: pnpm install with cache, lint, typecheck, unit tests (shared, api, web), API integration tests (Testcontainers), production builds of both apps.
   - Playwright job on pushes to `main` (the M1.8 smoke test for now).
   - Done when: a PR shows all checks green.

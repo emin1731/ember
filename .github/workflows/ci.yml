@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the pnpm version from package.json's packageManager field.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+
+      # Unit tests for every package, then API integration tests against Postgres 18 in
+      # Testcontainers (Docker is available on GitHub-hosted Ubuntu runners).
+      - run: pnpm test
+
+  e2e:
+    name: End-to-end (production stack)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write CI environment
+        run: |
+          cat > .env <<EOF
+          DOMAIN=localhost
+          POSTGRES_DB=ember
+          POSTGRES_USER=ember
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          MAIL_HOST=localhost
+          MAIL_PORT=1025
+          MAIL_USERNAME=
+          MAIL_PASSWORD=
+          MAIL_FROM=Ember <no-reply@ember.local>
+          EOF
+
+      - name: Start the production stack
+        run: docker compose up --detach --build --wait --wait-timeout 180
+
+      - run: pnpm --filter @ember/e2e exec playwright install --with-deps chromium
+
+      - run: pnpm test:e2e
+        env:
+          CI: 'true'
+
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
