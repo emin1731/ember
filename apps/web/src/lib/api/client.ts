@@ -56,9 +56,11 @@ export async function apiFetch<T = unknown>(
   }
 
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
 
-  const data: unknown = await response.json();
+  // 204 and 202 responses have no body.
+  const text = await response.text();
+  if (text.length === 0) return undefined as T;
+  const data: unknown = JSON.parse(text);
   return schema ? schema.parse(data) : (data as T);
 }
 

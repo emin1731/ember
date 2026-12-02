@@ -174,7 +174,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Daily `@nestjs/schedule` job: delete expired sessions, auth tokens older than 7 days, unverified users older than 7 days.
   - Test by calling the job method directly against seeded data.
 
-- [ ] **M2.10 Web: auth pages and gate** · L · §8.1
+- [x] **M2.10 Web: auth pages and gate** · L · §8.1
   - Pages: `/login`, `/register` (privacy notice link), `/forgot-password`, `/reset-password`, `/verify-email`, `/verify-pending`, `/confirm-email`.
   - Forms with React Hook Form + shared Zod schemas; problem `errors` mapped to fields.
   - `proxy.ts`: redirect app routes to `/login?next=…` when the cookie is missing; never redirect away from auth pages.
