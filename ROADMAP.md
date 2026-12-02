@@ -153,7 +153,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `429 rate-limited` with `Retry-After`.
   - Counters reset between tests; `RATE_LIMIT_MULTIPLIER` for end-to-end runs; integration test for the login limit (M2.6).
 
-- [ ] **M2.5 Register, verify, resend** · M · §3.1, §6.1
+- [x] **M2.5 Register, verify, resend** · M · §3.1, §6.1
   - `POST /auth/register`: always `202`; new email → unverified user + verification email; existing email → "account exists" email, no user created.
   - `POST /auth/verify-email`, `POST /auth/resend-verification`.
   - Tests: same response and status for new and existing emails; token single use and 24 h expiry; resend invalidates the old link.
