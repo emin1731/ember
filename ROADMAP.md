@@ -263,7 +263,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Deferred delete: remove from cache, `UndoToast` for 5 s, send `DELETE` on close, flush with `keepalive` on `visibilitychange` / `pagehide`, restore on failure.
   - Unit tests: undo sends no request; closing the toast sends exactly one.
 
-- [ ] **M4.9 Web: copy menus** · S · §8.3
+- [x] **M4.9 Web: copy menus** · S · §8.3
   - Meal menu: "Copy from yesterday", "Copy from date…"; day menu: copy a whole day.
 
 - [ ] **M4.10 Logging end-to-end** · S · §12
