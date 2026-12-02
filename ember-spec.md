@@ -123,7 +123,7 @@ Each user has a private library of food items.
 - **Calories** are entered manually, matching the label. The form shows the value calculated from macros (4/4/9 kcal per g) next to the input and warns when they differ by more than 15%. If calories are left blank, they are filled from the macros.
 - **Search** by name, case-insensitive, matching anywhere in the name, over foods and recipes. Results are ranked by most recently used, then alphabetically.
 - **Names** are unique per user among non-archived foods and recipes together (case-insensitive): a food and a recipe cannot share a name.
-- **Edit** any food. Edits never change past log entries (see snapshotting, section 4). The kind (food or recipe) cannot change.
+- **Edit** any food, archived ones included. Edits never change past log entries (see snapshotting, section 4). The kind (food or recipe) cannot change.
 - **Foods used in recipes.** If a food is an ingredient of any recipe (active or archived), its base unit cannot change, and its piece size cannot be removed while any recipe uses it in pieces. The error lists the affected recipes. Changing nutrition values or the piece size value is allowed; those recipes recalculate.
 - **Delete** archives the food: hidden from search, lists and recent foods, kept for history and for existing recipes. Archived foods can be viewed and restored from a filter on the Foods page. Restoring fails if an active food or recipe now has the same name.
 - **Limit:** 5,000 active foods and recipes per user.

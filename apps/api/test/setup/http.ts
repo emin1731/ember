@@ -12,6 +12,8 @@ export function api(app: NestExpressApplication) {
     get: (path: string, cookie?: string) => withHeaders(request(server).get(`/api${path}`), cookie),
     post: (path: string, body?: object, cookie?: string) =>
       withHeaders(request(server).post(`/api${path}`), cookie).send(body),
+    put: (path: string, body?: object, cookie?: string) =>
+      withHeaders(request(server).put(`/api${path}`), cookie).send(body),
     patch: (path: string, body?: object, cookie?: string) =>
       withHeaders(request(server).patch(`/api${path}`), cookie).send(body),
     delete: (path: string, body?: object, cookie?: string) =>

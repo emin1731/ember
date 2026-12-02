@@ -1,0 +1,55 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import type { FoodListResponse, FoodResponse } from '@ember/shared';
+import type { AuthUser } from '../auth/auth.types.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import { IdParamPipe } from '../common/id-param.pipe.js';
+import { FoodListQueryDto, FoodRequestDto } from './foods.dto.js';
+import { FoodsService } from './foods.service.js';
+
+@Controller('foods')
+export class FoodsController {
+  constructor(private readonly foods: FoodsService) {}
+
+  @Get()
+  list(@CurrentUser() user: AuthUser, @Query() query: FoodListQueryDto): Promise<FoodListResponse> {
+    return this.foods.list(user, query);
+  }
+
+  @Get(':id')
+  get(@CurrentUser() user: AuthUser, @Param('id', IdParamPipe) id: string): Promise<FoodResponse> {
+    return this.foods.get(user, id);
+  }
+
+  @Post()
+  create(@CurrentUser() user: AuthUser, @Body() body: FoodRequestDto): Promise<FoodResponse> {
+    return this.foods.create(user, body);
+  }
+
+  @Put(':id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', IdParamPipe) id: string,
+    @Body() body: FoodRequestDto,
+  ): Promise<FoodResponse> {
+    return this.foods.update(user, id, body);
+  }
+
+  /** Archives; the food stays in history and in existing recipes. */
+  @Delete(':id')
+  @HttpCode(204)
+  async archive(
+    @CurrentUser() user: AuthUser,
+    @Param('id', IdParamPipe) id: string,
+  ): Promise<void> {
+    await this.foods.archive(user, id);
+  }
+
+  @Post(':id/restore')
+  @HttpCode(200)
+  restore(
+    @CurrentUser() user: AuthUser,
+    @Param('id', IdParamPipe) id: string,
+  ): Promise<FoodResponse> {
+    return this.foods.restore(user, id);
+  }
+}

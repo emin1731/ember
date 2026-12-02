@@ -209,7 +209,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `23505` → `409 duplicate-name` (shared namespace with recipes).
   - The food-in-use check (base-unit change, piece-size removal) is written here as a repository query; it is fully exercised in M6.2.
 
-- [ ] **M3.4 Foods controller and tests** · M · §6.3
+- [x] **M3.4 Foods controller and tests** · M · §6.3
   - `GET /foods`, `GET /foods/{id}`, `POST /foods`, `PUT /foods/{id}`, `DELETE /foods/{id}`, `POST /foods/{id}/restore`.
   - Integration and isolation tests for every route.
 
