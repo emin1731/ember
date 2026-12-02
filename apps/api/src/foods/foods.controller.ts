@@ -1,9 +1,17 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
-import type { FoodListResponse, FoodRecentResponse, FoodResponse } from '@ember/shared';
+import { Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  foodOrRecipeRequestSchema,
+  type FoodListResponse,
+  type FoodOrRecipeRequest,
+  type FoodRecentResponse,
+  type FoodResponse,
+  type RecipeDetailResponse,
+} from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { IdParamPipe } from '../common/id-param.pipe.js';
-import { FoodListQueryDto, FoodRecentQueryDto, FoodRequestDto } from './foods.dto.js';
+import { ZodBody } from '../common/zod.js';
+import { FoodListQueryDto, FoodRecentQueryDto } from './foods.dto.js';
 import { FoodsService } from './foods.service.js';
 
 @Controller('foods')
@@ -25,12 +33,18 @@ export class FoodsController {
   }
 
   @Get(':id')
-  get(@CurrentUser() user: AuthUser, @Param('id', IdParamPipe) id: string): Promise<FoodResponse> {
+  get(
+    @CurrentUser() user: AuthUser,
+    @Param('id', IdParamPipe) id: string,
+  ): Promise<FoodResponse | RecipeDetailResponse> {
     return this.foods.get(user, id);
   }
 
   @Post()
-  create(@CurrentUser() user: AuthUser, @Body() body: FoodRequestDto): Promise<FoodResponse> {
+  create(
+    @CurrentUser() user: AuthUser,
+    @ZodBody(foodOrRecipeRequestSchema) body: FoodOrRecipeRequest,
+  ): Promise<FoodResponse | RecipeDetailResponse> {
     return this.foods.create(user, body);
   }
 
@@ -38,8 +52,8 @@ export class FoodsController {
   update(
     @CurrentUser() user: AuthUser,
     @Param('id', IdParamPipe) id: string,
-    @Body() body: FoodRequestDto,
-  ): Promise<FoodResponse> {
+    @ZodBody(foodOrRecipeRequestSchema) body: FoodOrRecipeRequest,
+  ): Promise<FoodResponse | RecipeDetailResponse> {
     return this.foods.update(user, id, body);
   }
 

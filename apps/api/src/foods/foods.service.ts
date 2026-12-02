@@ -3,17 +3,21 @@ import {
   LIMITS,
   type FoodListQuery,
   type FoodListResponse,
+  type FoodOrRecipeRequest,
   type FoodRecentResponse,
   type FoodRequest,
   type FoodResponse,
+  type RecipeDetailResponse,
+  type RecipeRequest,
 } from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { problems } from '../common/problems.js';
 import { isUniqueViolation } from '../db/db-errors.js';
 import type { DbExecutor } from '../db/db.tokens.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
-import { foodValues, toFoodResponse } from './food.mapper.js';
-import { FoodsRepository, type FoodRow } from './foods.repository.js';
+import { foodValues, recipeValues, toFoodResponse } from './food.mapper.js';
+import { FoodsRepository, type FoodRow, type IngredientValues } from './foods.repository.js';
+import { RecipesService } from './recipes.service.js';
 
 /** Unique index on active names (shared by foods and recipes). */
 const ACTIVE_NAME_INDEX = 'ux_foods_user_name_active';
@@ -22,42 +26,69 @@ const ACTIVE_NAME_INDEX = 'ux_foods_user_name_active';
 export class FoodsService {
   constructor(
     private readonly foods: FoodsRepository,
+    private readonly recipes: RecipesService,
     private readonly uow: UnitOfWork,
   ) {}
 
   async list(user: AuthUser, query: FoodListQuery): Promise<FoodListResponse> {
     const { rows, total } = await this.foods.list(user.id, query);
-    return { items: rows.map(toFoodResponse), page: query.page, size: query.size, total };
+    const items = await this.recipes.toResponses(user, rows);
+    return { items, page: query.page, size: query.size, total };
   }
 
   async recent(user: AuthUser, limit: number): Promise<FoodRecentResponse> {
-    return { items: (await this.foods.recent(user.id, limit)).map(toFoodResponse) };
+    return { items: await this.recipes.toResponses(user, await this.foods.recent(user.id, limit)) };
   }
 
-  async get(user: AuthUser, id: string): Promise<FoodResponse> {
-    return toFoodResponse(await this.find(user, id));
+  /** A food, or a recipe with its ingredients and computed values. */
+  async get(user: AuthUser, id: string): Promise<FoodResponse | RecipeDetailResponse> {
+    return this.respond(user, await this.find(user, id));
   }
 
-  async create(user: AuthUser, food: FoodRequest): Promise<FoodResponse> {
+  async create(
+    user: AuthUser,
+    request: FoodOrRecipeRequest,
+  ): Promise<FoodResponse | RecipeDetailResponse> {
+    const lines =
+      request.kind === 'RECIPE'
+        ? await this.recipes.validateIngredients(user, request.ingredients)
+        : undefined;
     const row = await this.withNameCheck(() =>
       this.uow.run(async (tx) => {
         await this.assertBelowLimit(user, tx);
-        return this.foods.insert(user.id, foodValues(food), tx);
+        const created = await this.foods.insert(user.id, this.valuesOf(request), tx);
+        if (lines) await this.foods.replaceIngredients(created.id, lines, tx);
+        return created;
       }),
     );
-    return toFoodResponse(row);
+    return this.respond(user, row);
   }
 
   /** Full update. Past log entries keep their snapshots, so they never change (spec §4). */
-  async update(user: AuthUser, id: string, food: FoodRequest): Promise<FoodResponse> {
+  async update(
+    user: AuthUser,
+    id: string,
+    request: FoodOrRecipeRequest,
+  ): Promise<FoodResponse | RecipeDetailResponse> {
     const existing = await this.find(user, id);
-    if (existing.kind !== food.kind) {
+    if (existing.kind !== request.kind) {
       throw problems.field('kind', 'A food cannot become a recipe or the other way round');
     }
-    await this.assertRecipesStillWork(user, existing, food);
+    let lines: IngredientValues[] | undefined;
+    if (request.kind === 'RECIPE') {
+      lines = await this.recipes.validateIngredients(user, request.ingredients, id);
+    } else {
+      await this.assertRecipesStillWork(user, existing, request);
+    }
 
-    const row = await this.withNameCheck(() => this.foods.update(user.id, id, foodValues(food)));
-    return toFoodResponse(row!);
+    const row = await this.withNameCheck(() =>
+      this.uow.run(async (tx) => {
+        const updated = await this.foods.update(user.id, id, this.valuesOf(request), tx);
+        if (lines) await this.foods.replaceIngredients(id, lines, tx);
+        return updated!;
+      }),
+    );
+    return this.respond(user, row);
   }
 
   /** Delete = archive: hidden from search and lists, kept for history and recipes. */
@@ -67,14 +98,24 @@ export class FoodsService {
 
   async restore(user: AuthUser, id: string): Promise<FoodResponse> {
     const existing = await this.find(user, id);
-    if (existing.archivedAt === null) return toFoodResponse(existing);
+    if (existing.archivedAt === null) return (await this.recipes.toResponses(user, [existing]))[0]!;
     const row = await this.withNameCheck(() =>
       this.uow.run(async (tx) => {
         await this.assertBelowLimit(user, tx);
         return this.foods.setArchived(user.id, id, false, tx);
       }),
     );
-    return toFoodResponse(row!);
+    return (await this.recipes.toResponses(user, [row!]))[0]!;
+  }
+
+  private valuesOf(request: FoodOrRecipeRequest) {
+    return request.kind === 'RECIPE' ? recipeValues(request as RecipeRequest) : foodValues(request);
+  }
+
+  private respond(user: AuthUser, row: FoodRow): Promise<FoodResponse | RecipeDetailResponse> {
+    return row.kind === 'RECIPE'
+      ? this.recipes.detail(user, row)
+      : Promise.resolve(toFoodResponse(row));
   }
 
   private async find(user: AuthUser, id: string): Promise<FoodRow> {

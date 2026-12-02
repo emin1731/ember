@@ -32,6 +32,11 @@ const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull(
 const num92 = (name: string) => numeric(name, { precision: 9, scale: 2 });
 /** NUMERIC(9,3): logged quantities (⅓ serving = 0.333). */
 const num93 = (name: string) => numeric(name, { precision: 9, scale: 3 });
+/**
+ * NUMERIC(14,6): an entry's per-100 and serving-size snapshot. Recipe values are long decimals;
+ * 6 places keep re-calculations from the snapshot equal to the hand-calculated totals.
+ */
+const num146 = (name: string) => numeric(name, { precision: 14, scale: 6 });
 
 export const users = pgTable(
   'users',
@@ -204,14 +209,14 @@ export const foodEntries = pgTable(
     // Snapshot (copied at creation; NULL for QUICK).
     name: varchar('name', { length: 100 }).notNull(),
     baseUnit: varchar('base_unit', { length: 2, enum: ['g', 'ml'] }),
-    calories100: num92('calories_100'),
-    protein100: num92('protein_100'),
-    carbs100: num92('carbs_100'),
-    fat100: num92('fat_100'),
+    calories100: num146('calories_100'),
+    protein100: num146('protein_100'),
+    carbs100: num146('carbs_100'),
+    fat100: num146('fat_100'),
     pieceSize: num92('piece_size'),
     pieceLabel: varchar('piece_label', { length: 30 }),
     /** Recipes: effective cooked weight / servings. */
-    servingSize: num92('serving_size'),
+    servingSize: num146('serving_size'),
     // What was logged (NULL for QUICK).
     quantity: num93('quantity'),
     unit: varchar('unit', { length: 10, enum: ['g', 'ml', 'piece', 'serving'] }),

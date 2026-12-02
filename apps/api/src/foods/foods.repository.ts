@@ -30,6 +30,34 @@ export interface FoodListFilter {
   size: number;
 }
 
+/** An ingredient line with the ingredient food's current values (for computing the recipe). */
+export interface IngredientRow {
+  recipeId: string;
+  foodId: string;
+  quantity: string;
+  unit: 'g' | 'ml' | 'piece';
+  position: number;
+  food: Pick<
+    FoodRow,
+    | 'kind'
+    | 'name'
+    | 'archivedAt'
+    | 'baseUnit'
+    | 'calories100'
+    | 'protein100'
+    | 'carbs100'
+    | 'fat100'
+    | 'pieceSize'
+    | 'pieceLabel'
+  >;
+}
+
+export interface IngredientValues {
+  foodId: string;
+  quantity: string;
+  unit: 'g' | 'ml' | 'piece';
+}
+
 export interface RecipeUsage {
   id: string;
   name: string;
@@ -119,6 +147,58 @@ export class FoodsRepository {
       .where(and(eq(foods.userId, userId), eq(foods.id, id)))
       .returning();
     return row;
+  }
+
+  async findManyByIds(userId: string, ids: string[], db: DbExecutor = this.db): Promise<FoodRow[]> {
+    if (ids.length === 0) return [];
+    return db
+      .select()
+      .from(foods)
+      .where(and(eq(foods.userId, userId), inArray(foods.id, ids)));
+  }
+
+  /** The ingredient lines of the user's recipes, in order, with each ingredient food's values. */
+  async ingredientsFor(
+    userId: string,
+    recipeIds: string[],
+    db: DbExecutor = this.db,
+  ): Promise<IngredientRow[]> {
+    if (recipeIds.length === 0) return [];
+    const recipe = alias(foods, 'recipe');
+    return db
+      .select({
+        recipeId: recipeIngredients.recipeId,
+        foodId: recipeIngredients.foodId,
+        quantity: recipeIngredients.quantity,
+        unit: recipeIngredients.unit,
+        position: recipeIngredients.position,
+        food: {
+          kind: foods.kind,
+          name: foods.name,
+          archivedAt: foods.archivedAt,
+          baseUnit: foods.baseUnit,
+          calories100: foods.calories100,
+          protein100: foods.protein100,
+          carbs100: foods.carbs100,
+          fat100: foods.fat100,
+          pieceSize: foods.pieceSize,
+          pieceLabel: foods.pieceLabel,
+        },
+      })
+      .from(recipeIngredients)
+      .innerJoin(recipe, eq(recipe.id, recipeIngredients.recipeId))
+      .innerJoin(foods, eq(foods.id, recipeIngredients.foodId))
+      .where(and(inArray(recipeIngredients.recipeId, recipeIds), eq(recipe.userId, userId)))
+      .orderBy(recipeIngredients.recipeId, recipeIngredients.position);
+  }
+
+  /** Replaces a recipe's ingredient lines (the caller has checked the recipe belongs to the user). */
+  async replaceIngredients(recipeId: string, lines: IngredientValues[], db: DbExecutor = this.db) {
+    await db.delete(recipeIngredients).where(eq(recipeIngredients.recipeId, recipeId));
+    if (lines.length === 0) return;
+    await db
+      .insert(recipeIngredients)
+      .values(lines.map((line, position) => ({ ...line, recipeId, position })));
   }
 
   /** Marks foods as just used (ranking in search and recent foods). Archived foods are skipped. */

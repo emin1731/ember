@@ -118,6 +118,14 @@ export function sumStored(list: Nutrients<NumberLike>[]): Nutrients<number> {
   return toStored(sumNutrients(list.map((n) => mapNutrients(n, dec))));
 }
 
+/**
+ * Rounds recipe values (per 100 g, serving size) to 6 decimals: precise enough that logging and
+ * re-calculating from an entry's snapshot reproduce the hand-calculated totals.
+ */
+export function toPrecise(n: Nutrients<NumberLike>): Nutrients<number> {
+  return mapNutrients(n, (v) => roundHalfUp(dec(v), 6));
+}
+
 /** Rounds for storage: 2 decimals, half-up (spec §4). */
 export function toStored(n: Nutrients<NumberLike>): Nutrients<number> {
   return mapNutrients(n, (v) => roundHalfUp(dec(v), 2));

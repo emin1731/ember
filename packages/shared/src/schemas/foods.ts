@@ -152,7 +152,7 @@ export const foodResponseSchema = z.object({
   name: z.string(),
   note: z.string().nullable(),
   baseUnit: baseUnitSchema,
-  /** Null for recipes until their computed values are added (M6). */
+  /** Per 100 of the base unit. Recipes: computed per 100 g (6 decimals); null without ingredients. */
   calories100: z.number().nullable(),
   protein100: z.number().nullable(),
   carbs100: z.number().nullable(),
@@ -161,6 +161,16 @@ export const foodResponseSchema = z.object({
   pieceLabel: z.string().nullable(),
   defaultUnit: unitSchema,
   archived: z.boolean(),
+  /** Recipes only: how a serving is defined. */
+  recipe: z
+    .object({
+      servings: z.number(),
+      /** Grams per serving; null only for a recipe without ingredients. */
+      servingSize: z.number().nullable(),
+      cookedWeightG: z.number().nullable(),
+      cookedWeightAuto: z.boolean(),
+    })
+    .nullable(),
   lastUsedAt: z.iso.datetime({ offset: true }).nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),

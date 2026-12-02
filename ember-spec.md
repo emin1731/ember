@@ -223,7 +223,7 @@ serving size            = effective cooked weight / servings
 
 Ingredient base amounts and nutrients use steps 1 and 2 with the current ingredient food (archived foods included). The automatic cooked weight treats 1 ml as 1 g. Recipe values are computed on read and never stored.
 
-**Snapshotting.** When an entry is created, it copies the food's name, base unit, per-100 values, piece size and piece label. For a recipe it copies the name, the computed per-100 g values and the serving size (base unit `g`). The entry's totals are computed from that snapshot and stored, rounded to 2 decimals. Editing an entry's quantity or unit recalculates from the snapshot. Later changes to the food or recipe never touch existing entries. Copying an entry copies its snapshot and totals as they are.
+**Snapshotting.** When an entry is created, it copies the food's name, base unit, per-100 values, piece size and piece label. For a recipe it copies the name, the computed per-100 g values and the serving size (base unit `g`), with 6 decimals so that re-calculating from the snapshot gives the same totals as logging did. The entry's totals are computed from that snapshot and stored, rounded to 2 decimals. Editing an entry's quantity or unit recalculates from the snapshot. Later changes to the food or recipe never touch existing entries. Copying an entry copies its snapshot and totals as they are.
 
 **Quick-add entries** store their calories and macros directly as totals, with no per-100 values.
 
@@ -377,13 +377,13 @@ CREATE TABLE food_entries (
   -- snapshot (copied at creation; NULL for QUICK)
   name          VARCHAR(100) NOT NULL,
   base_unit     VARCHAR(2) CHECK (base_unit IN ('g','ml')),
-  calories_100  NUMERIC(9,2),
-  protein_100   NUMERIC(9,2),
-  carbs_100     NUMERIC(9,2),
-  fat_100       NUMERIC(9,2),
+  calories_100  NUMERIC(14,6),         -- 6 decimals: recipe values are long decimals
+  protein_100   NUMERIC(14,6),
+  carbs_100     NUMERIC(14,6),
+  fat_100       NUMERIC(14,6),
   piece_size    NUMERIC(9,2),
   piece_label   VARCHAR(30),
-  serving_size  NUMERIC(9,2),          -- recipes: effective cooked weight / servings
+  serving_size  NUMERIC(14,6),         -- recipes: effective cooked weight / servings
   -- what was logged (NULL for QUICK)
   quantity      NUMERIC(9,3) CHECK (quantity > 0),
   unit          VARCHAR(10) CHECK (unit IN ('g','ml','piece','serving')),
@@ -548,7 +548,7 @@ Recipe request body:
 }
 ```
 
-`cookedWeightG: null` means automatic. Recipe responses also include `computed: { cookedWeightG, cookedWeightAuto, servingSize, calories100, protein100, carbs100, fat100, perServing: {...}, total: {...} }`, and each ingredient includes the food's name and whether it is archived.
+`cookedWeightG: null` means automatic. Every food response has `recipe: { servings, servingSize, cookedWeightG, cookedWeightAuto }` (`null` for foods); for recipes, `calories100…fat100` are the computed values per 100 g with 6 decimals, so previews match stored entries. `GET /foods/{id}` for a recipe adds `cookedWeightInput` (the weighed weight, `null` = automatic), `ingredients` (each with the food's name, unit, current per-100 values and whether it is archived) and `computed: { cookedWeightG, cookedWeightAuto, servingSize, per100, perServing, total }`.
 
 ### 6.4 Log entries (`/api/entries`)
 

@@ -9,3 +9,4 @@ export * from './nutrition/index.js';
 export * from './schemas/foods.js';
 export * from './schemas/entries.js';
 export * from './schemas/goals.js';
+export * from './schemas/recipes.js';

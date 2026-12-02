@@ -296,7 +296,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** a recipe logged as 1 serving matches the hand-calculated value, and a food edit that would break a recipe is rejected.
 
-- [ ] **M6.1 Recipe CRUD** · L · §3.3, §6.3
+- [x] **M6.1 Recipe CRUD** · L · §3.3, §6.3
   - Shared recipe schemas (request, response with `computed`).
   - `RecipesService`: 1–50 ingredients, same user, `kind = FOOD`, allowed unit per food, archived food only if already in this recipe, `cookedWeightG: null` = automatic, servings ≤ 100.
   - `GET /foods/{id}` returns ingredients (with names and archived flags) and computed values.
