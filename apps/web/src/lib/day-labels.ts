@@ -28,3 +28,15 @@ export function relativeDay(date: string, timezone: string, now?: Date): string 
   if (date === addDays(today, 1)) return 'Tomorrow';
   return null;
 }
+
+const shortDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "Dec 2, 2026". */
+export function formatShortDate(date: string): string {
+  return shortDate.format(new Date(`${date}T00:00:00Z`));
+}
