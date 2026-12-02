@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import type { DayResponse, EntryResponse } from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { DateParamPipe } from '../common/date-param.pipe.js';
-import { CreateEntryDto, QuickEntryDto } from './entries.dto.js';
+import { IdParamPipe } from '../common/id-param.pipe.js';
+import { CreateEntryDto, QuickEntryDto, UpdateEntryDto } from './entries.dto.js';
 import { EntriesService } from './entries.service.js';
 
 @Controller('entries')
@@ -26,5 +27,21 @@ export class EntriesController {
   @Post('quick')
   createQuick(@CurrentUser() user: AuthUser, @Body() body: QuickEntryDto): Promise<EntryResponse> {
     return this.entries.createQuick(user, body);
+  }
+
+  @Patch(':id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', IdParamPipe) id: string,
+    @Body() body: UpdateEntryDto,
+  ): Promise<EntryResponse> {
+    return this.entries.update(user, id, body);
+  }
+
+  /** Hard delete. The web app delays this call for its undo (spec §8.3). */
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@CurrentUser() user: AuthUser, @Param('id', IdParamPipe) id: string): Promise<void> {
+    await this.entries.remove(user, id);
   }
 }

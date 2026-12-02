@@ -238,7 +238,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M4.2 Day endpoint** · M · §6.4
   - `GET /entries/day/{date}`: all four meals always present, entries with `units`, meal and day totals summed from stored values, `goal: null` (filled in M5.1).
 
-- [ ] **M4.3 Edit and delete** · M · §3.4, §6.4
+- [x] **M4.3 Edit and delete** · M · §3.4, §6.4
   - `PATCH /entries/{id}`: type-specific fields (`400` for fields not allowed for that entry type), recalculation from the snapshot, move between meals and dates.
   - `DELETE /entries/{id}`.
   - Test: editing the food after logging changes nothing in the entry or the day totals.

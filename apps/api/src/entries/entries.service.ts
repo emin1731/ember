@@ -15,6 +15,7 @@ import {
   type Loggable,
   type QuickEntryRequest,
   type Unit,
+  type UpdateEntryRequest,
 } from '@ember/shared';
 import type { Decimal } from 'decimal.js';
 import type { AuthUser } from '../auth/auth.types.js';
@@ -22,10 +23,18 @@ import { problems } from '../common/problems.js';
 import type { DbExecutor } from '../db/db.tokens.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
 import { FoodsRepository, type FoodRow } from '../foods/foods.repository.js';
-import { EntriesRepository, type EntryValues, type Meal } from './entries.repository.js';
-import { toEntryResponse } from './entry.mapper.js';
+import {
+  EntriesRepository,
+  type EntryPatch,
+  type EntryValues,
+  type Meal,
+} from './entries.repository.js';
+import { snapshotOf, toEntryResponse } from './entry.mapper.js';
 
 const str = (value: number) => String(value);
+
+const FOOD_ENTRY_FIELDS = ['quantity', 'unit'] as const;
+const QUICK_ENTRY_FIELDS = ['name', 'calories', 'protein', 'carbs', 'fat'] as const;
 
 /** The snapshot columns copied from a food when it is logged (spec §4). */
 function foodSnapshot(food: FoodRow): Loggable {
@@ -111,6 +120,56 @@ export class EntriesService {
       this.insertAtEnd(user, request.date, request.meal, values, tx),
     );
     return toEntryResponse(row);
+  }
+
+  /**
+   * Edits an entry. Food entries recalculate from their own snapshot, never from the current food
+   * (spec §4). Moving to another meal or day appends the entry there.
+   */
+  async update(user: AuthUser, id: string, patch: UpdateEntryRequest): Promise<EntryResponse> {
+    const row = await this.entries.findById(user.id, id);
+    if (!row) throw problems.notFound();
+
+    const isQuick = row.entryType === 'QUICK';
+    const notAllowed = (isQuick ? FOOD_ENTRY_FIELDS : QUICK_ENTRY_FIELDS).filter(
+      (field) => patch[field] !== undefined,
+    );
+    if (notAllowed.length > 0) {
+      throw problems.validation(
+        notAllowed.map((field) => ({ field, message: 'Not allowed for this kind of entry' })),
+      );
+    }
+
+    const values: EntryPatch = {};
+    if (isQuick) {
+      if (patch.name !== undefined) values.name = patch.name;
+      for (const key of ['calories', 'protein', 'carbs', 'fat'] as const) {
+        if (patch[key] !== undefined) values[key] = str(patch[key]);
+      }
+    } else if (patch.quantity !== undefined || patch.unit !== undefined) {
+      Object.assign(
+        values,
+        this.logged(snapshotOf(row)!, patch.quantity ?? row.quantity!, patch.unit ?? row.unit!),
+      );
+    }
+
+    const date = patch.date ?? row.logDate;
+    const meal = patch.meal ?? row.meal;
+    if (date !== row.logDate) this.assertWritableDate(user, date, 'date');
+
+    return this.uow.run(async (tx) => {
+      if (date !== row.logDate || meal !== row.meal) {
+        if (date !== row.logDate) await this.assertRoomFor(user, date, 1, tx);
+        values.logDate = date;
+        values.meal = meal;
+        values.position = (await this.entries.maxPosition(user.id, date, meal, tx)) + 1;
+      }
+      return toEntryResponse((await this.entries.update(user.id, id, values, tx))!);
+    });
+  }
+
+  async remove(user: AuthUser, id: string): Promise<void> {
+    if (!(await this.entries.delete(user.id, id))) throw problems.notFound();
   }
 
   /** Quantity, unit, base amount and totals for a logged quantity of a snapshot. */
