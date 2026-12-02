@@ -70,7 +70,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Shared `tsconfig.base.json` (strict), ESLint flat config + Prettier, `.editorconfig`, `.nvmrc` (Node 26), `.gitignore`, README skeleton.
   - Done when: `pnpm install && pnpm lint && pnpm typecheck` pass on the empty workspace.
 
-- [ ] **M1.2 Shared package skeleton** · M · §4, §4.1, §10
+- [x] **M1.2 Shared package skeleton** · M · §4, §4.1, §10
   - `packages/shared` as an ESM package built with `tsc` (`.js` + `.d.ts`), Vitest configured, `exports` map.
   - `limits.ts` with every limit from §4.1.
   - `dates.ts`: `todayInTimeZone`, `isValidTimeZone`, `dateRange`, `weekBuckets`, date bounds (2000-01-01 to today + 365).
