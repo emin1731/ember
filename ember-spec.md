@@ -76,7 +76,7 @@ Only Caddy is exposed to the internet; the web app, API and database talk over t
 | Auth | Own session module | Opaque session token in an HttpOnly cookie, hashed in a `sessions` table |
 | Password hashing | argon2id (`@node-rs/argon2`) | Prebuilt binaries, works on Alpine |
 | Email | Nodemailer over SMTP | Verification, password reset, email change |
-| Rate limiting | `@nestjs/throttler` | Named limits with custom keys (IP, email, user) |
+| Rate limiting | Own `RateLimitGuard` | `@RateLimit(...)` rules per endpoint, keyed by IP, IP + email, email or user; fixed windows in memory |
 | Security headers | helmet (API), Next.js proxy (CSP nonce), Caddy (HSTS etc.) | See section 9 |
 | Logging | nestjs-pino | JSON logs with redaction |
 | Scheduled jobs | `@nestjs/schedule` | Daily cleanup of expired sessions, tokens and unverified accounts |
@@ -821,7 +821,7 @@ Every user's data is isolated by scoping each database query to the session's us
 
 - CSRF: custom header plus `Origin` / `Sec-Fetch-Site` checks (section 6), and `SameSite=Lax` cookies. No CORS anywhere.
 - Express runs with `trust proxy` set to 1 (exactly one proxy: Caddy), so client IPs come from Caddy's `X-Forwarded-For` and cannot be spoofed by clients. In development the Next.js rewrite is that one proxy.
-- Rate limits with `@nestjs/throttler`, in memory (fine for one API instance; counters reset on restart). Each limit has its own key:
+- Rate limits with a small `RateLimitGuard` and `@RateLimit(...)` rules, counted in fixed windows in memory (fine for one API instance; counters reset on restart). Each limit has its own key:
 
 | Endpoint | Limit |
 | --- | --- |
@@ -836,7 +836,7 @@ Every user's data is isolated by scoping each database query to the session's us
 | `GET /account/export` | 5 per hour per user |
 | Everything else | 300 per minute per user (or per IP when not logged in) |
 
-  Integration tests run with a test profile that uses low, predictable limits.
+  Integration tests reset the counters between tests and use test-only endpoints with small limits. `RATE_LIMIT_MULTIPLIER` (default 1) scales every limit up for end-to-end runs.
 - **Size limits:** the JSON body parser accepts up to 1 MB (`413` above that); Caddy rejects bodies over 2 MB.
 - Every request is validated with Zod. SQL goes only through Drizzle's query builder or its parameterized `sql` template, never string concatenation.
 - **Security headers:**
@@ -949,7 +949,7 @@ ember/
   - Controllers are thin, and request types are the shared Zod schemas.
   - Database rows are never returned directly; each feature maps them to its response schema.
   - One global `ProblemDetailsFilter` turns every error into problem details.
-  - Global guards run in order (`SessionGuard`, `VerifiedGuard`, `CsrfGuard`, throttler), with `@Public()` and `@AllowUnverified()` as explicit opt-outs.
+  - Global guards run in order (`SessionGuard`, `VerifiedGuard`, `CsrfGuard`, `RateLimitGuard`), with `@Public()` and `@AllowUnverified()` as explicit opt-outs.
 - **Shared package:** ESM-only, built with `tsc` (JavaScript + type declarations), since both apps are ESM; no Node- or browser-specific APIs; it runs in both apps and in tests.
 - **Web:** Server Components for static layout only; data-driven screens are Client Components using TanStack Query. Standalone output sets `outputFileTracingRoot` to the repository root so the workspace package is included.
 - **Formatting:** ESLint + Prettier for the whole repository.
@@ -1142,7 +1142,7 @@ Testing focuses on the three places bugs would hurt most: nutrition math, data i
 | --- | --- | --- |
 | Shared unit | Vitest | `NutritionCalculator` (every unit, recipes, automatic cooked weight, rounding) against `test-vectors.json`; Zod schemas (limits, macro sum, unit rules); date helpers (timezones, date range, `weekBuckets`) |
 | API unit | Vitest with `unplugin-swc` (for decorator metadata) | Services with fake repositories: goal resolution by date, import validation, food-in-use rules, copy, stats definitions |
-| API integration | Vitest, `@nestjs/testing`, supertest, Testcontainers (Postgres 18) | Every endpoint against a real database; migrations; auth and session flows; CSRF; rate limits (test profile); account deletion |
+| API integration | Vitest, `@nestjs/testing`, supertest, Testcontainers (Postgres 18) | Every endpoint against a real database; migrations; auth and session flows; CSRF; rate limits; account deletion |
 | Isolation tests | Same as integration | For every endpoint taking an ID: user B gets `404` for user A's food, recipe, entry and goal; copy and recipe ingredients reject foreign IDs |
 | Frontend unit | Vitest, React Testing Library | `QuantityInput` preview, forms with shared schemas, `ImportPreview` grouping, deferred delete and undo |
 | End-to-end | Playwright | Register → verify (via Mailpit) → set goals → create food → log 2 eggs → see totals → undo a delete → stats; desktop and mobile viewports; any CSP violation in the console fails the test |
@@ -1250,3 +1250,4 @@ Decisions taken in revision 2, with the reason for each, so they can be revisite
 | Units | No `g`↔`ml` conversion for foods | Avoids storing densities; recipes treat 1 ml as 1 g only for the automatic cooked weight |
 | Versions | Node 26, NestJS 12, Next.js 16, Tailwind v4, PostgreSQL 18, TypeScript 6.0 | Current supported releases at project start (Dec 2026); Node 26 is the Active LTS. TypeScript stays on 6.0 until typescript-eslint and the Nest CLI support TypeScript 7 |
 | Module format | ESM everywhere (API, web, shared) | NestJS 12 is ESM-only; one format avoids dual builds |
+| Rate limiting | Own `RateLimitGuard` instead of `@nestjs/throttler` | §9 needs several limits per endpoint keyed on different things (IP, IP + email, email, user). With throttler, every named limit applies to every route unless skipped; per-endpoint rules are clearer |

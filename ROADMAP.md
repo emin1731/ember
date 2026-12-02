@@ -148,10 +148,10 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Links built from `APP_BASE_URL`.
   - Integration tests use an in-memory transport; E2E uses Mailpit.
 
-- [ ] **M2.4 Rate limiting** · M · §9
-  - `@nestjs/throttler` with named limits and custom trackers (IP, IP + email, email, user) for every row of the §9 table, plus the global 300/min fallback.
+- [x] **M2.4 Rate limiting** · M · §9
+  - `RateLimitGuard` with `@RateLimit(...)` rules keyed by IP, IP + email, email or user for every row of the §9 table, plus the global 300/min fallback.
   - `429 rate-limited` with `Retry-After`.
-  - Test profile with low limits; integration test for the login limit.
+  - Counters reset between tests; `RATE_LIMIT_MULTIPLIER` for end-to-end runs; integration test for the login limit (M2.6).
 
 - [ ] **M2.5 Register, verify, resend** · M · §3.1, §6.1
   - `POST /auth/register`: always `202`; new email → unverified user + verification email; existing email → "account exists" email, no user created.

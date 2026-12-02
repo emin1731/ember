@@ -13,6 +13,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     if (problem.status >= 500) {
       this.logger.error(exception);
     }
+    if (typeof problem.retryAfter === 'number') {
+      response.setHeader('Retry-After', String(problem.retryAfter));
+    }
     response.status(problem.status).type('application/problem+json').json(problem);
   }
 }

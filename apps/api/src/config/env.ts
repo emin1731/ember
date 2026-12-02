@@ -13,6 +13,8 @@ export const envSchema = z.object({
   MAIL_USERNAME: z.string().default(''),
   MAIL_PASSWORD: z.string().default(''),
   MAIL_FROM: z.string().min(1),
+  /** Scales every rate limit; only raised for end-to-end test runs. */
+  RATE_LIMIT_MULTIPLIER: z.coerce.number().positive().default(1),
 });
 
 export type Env = z.infer<typeof envSchema>;

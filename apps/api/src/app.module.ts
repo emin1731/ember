@@ -13,6 +13,8 @@ import { ZodValidationPipe } from './common/zod.js';
 import { DbModule } from './db/db.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MailModule } from './mail/mail.module.js';
+import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
 @Module({
   imports: [
@@ -25,6 +27,7 @@ import { MailModule } from './mail/mail.module.js';
     DbModule,
     HealthModule,
     MailModule,
+    RateLimitModule,
     AuthModule,
   ],
   providers: [
@@ -35,6 +38,7 @@ import { MailModule } from './mail/mail.module.js';
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: VerifiedGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
   ],
 })
 export class AppModule {}
