@@ -302,7 +302,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `GET /foods/{id}` returns ingredients (with names and archived flags) and computed values.
   - Isolation tests: another user's food as an ingredient → `404`.
 
-- [ ] **M6.2 Food-in-use rules** · M · §3.2, §5
+- [x] **M6.2 Food-in-use rules** · M · §3.2, §5
   - Enforce on `PUT /foods/{id}`: base-unit change or removing a piece size used in pieces → `409 food-in-use` with the recipe list; changing values is allowed.
   - Tests for both rules, including recipes that are archived.
 
