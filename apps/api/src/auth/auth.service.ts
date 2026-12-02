@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { MeResponse, RegisterRequest } from '@ember/shared';
+import type { LoginRequest, MeResponse, RegisterRequest } from '@ember/shared';
 import { problems } from '../common/problems.js';
 import { isUniqueViolation } from '../db/db-errors.js';
 import { MailService } from '../mail/mail.service.js';
@@ -7,6 +7,7 @@ import { templates } from '../mail/templates.js';
 import { UsersRepository, type UserRow } from '../users/users.repository.js';
 import type { AuthUser } from './auth.types.js';
 import { PasswordService } from './password.service.js';
+import { SessionService } from './session.service.js';
 import { TokenService } from './token.service.js';
 
 export function toMe(user: AuthUser | UserRow): MeResponse {
@@ -25,6 +26,7 @@ export class AuthService {
     private readonly users: UsersRepository,
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
+    private readonly sessions: SessionService,
     private readonly mail: MailService,
   ) {}
 
@@ -56,6 +58,24 @@ export class AuthService {
       return;
     }
     await this.sendVerification(user);
+  }
+
+  /**
+   * Checks the credentials and starts a new session. Unknown emails still cost one argon2
+   * verification, and both failures give the same generic error (spec §9).
+   */
+  async login(
+    input: LoginRequest,
+    previousSessionToken?: string,
+  ): Promise<{ me: MeResponse; token: string; expiresAt: Date }> {
+    const user = await this.users.findByEmail(input.email);
+    const valid = await this.passwords.verify(user?.passwordHash, input.password);
+    if (!user || !valid) throw problems.invalidCredentials();
+
+    // Every login gets a fresh session; a session this browser already had is ended.
+    if (previousSessionToken) await this.sessions.revokeToken(previousSessionToken);
+    const { token, expiresAt } = await this.sessions.create(user.id);
+    return { me: toMe(user), token, expiresAt };
   }
 
   async verifyEmail(token: string): Promise<void> {

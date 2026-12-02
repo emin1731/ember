@@ -158,7 +158,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `POST /auth/verify-email`, `POST /auth/resend-verification`.
   - Tests: same response and status for new and existing emails; token single use and 24 h expiry; resend invalidates the old link.
 
-- [ ] **M2.6 Login, logout, me** · M · §3.1, §6.1
+- [x] **M2.6 Login, logout, me** · M · §3.1, §6.1
   - `POST /auth/login` (new session every time, generic `401 invalid-credentials`), `POST /auth/logout`, `POST /auth/logout-all`, `GET /auth/me`.
   - Tests: unverified user can log in and gets `403` on a protected endpoint; log out everywhere ends a second session.
 
