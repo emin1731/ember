@@ -213,7 +213,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `GET /foods`, `GET /foods/{id}`, `POST /foods`, `PUT /foods/{id}`, `DELETE /foods/{id}`, `POST /foods/{id}/restore`.
   - Integration and isolation tests for every route.
 
-- [ ] **M3.5 Web: UI primitives** · M · §8.2, §8.4 ∥
+- [x] **M3.5 Web: UI primitives** · M · §8.2, §8.4 ∥
   - `Button`, `Input`, `Dialog` (modal on desktop), `Sheet` (full screen on mobile), `Toast`, `ProgressBar`; 44 px touch targets, visible focus, keyboard navigation in dialogs.
 
 - [ ] **M3.6 Web: foods page and food form** · L · §8.1

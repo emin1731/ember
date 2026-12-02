@@ -25,3 +25,8 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
 }
+
+/* No background scrolling behind an open modal dialog or sheet. */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}
