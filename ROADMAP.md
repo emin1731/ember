@@ -143,7 +143,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `@CurrentUser()` decorator.
   - Integration tests: expiry, sliding, cookie cleared on bad token.
 
-- [ ] **M2.3 Mail** · M · §3.1
+- [x] **M2.3 Mail** · M · §3.1
   - `MailService` with Nodemailer; templates (HTML + text) for: verify email, account already exists, password reset, email-change confirmation, email-change notice to the old address.
   - Links built from `APP_BASE_URL`.
   - Integration tests use an in-memory transport; E2E uses Mailpit.
