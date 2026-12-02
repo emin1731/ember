@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module.js';
+import { SessionGuard } from './auth/session.guard.js';
+import { VerifiedGuard } from './auth/verified.guard.js';
 import { AppConfig } from './config/app-config.js';
 import { AppConfigModule } from './config/config.module.js';
 import { CsrfGuard } from './common/csrf.guard.js';
@@ -26,8 +28,10 @@ import { HealthModule } from './health/health.module.js';
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
-    // Global guards run in the order they are listed. Final order once M2 lands:
-    // SessionGuard → VerifiedGuard → CsrfGuard → ThrottlerGuard.
+    // Global guards run in the order they are listed: who is asking, may they, is the request
+    // same-origin, and are they within their rate limits.
+    { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_GUARD, useClass: VerifiedGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
   ],
 })

@@ -1,5 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { PasswordService } from '../../src/auth/password.service.js';
+import { SessionCookie } from '../../src/auth/session-cookie.js';
+import { SessionService } from '../../src/auth/session.service.js';
 import { UsersRepository, type UserRow } from '../../src/users/users.repository.js';
 
 export const TEST_PASSWORD = 'violet-otter-harbor';
@@ -21,4 +23,10 @@ export async function seedUser(
   });
   if (overrides.emailVerified === false) return user;
   return users.update(user.id, { emailVerified: true });
+}
+
+/** A `Cookie` header value carrying a fresh session for the user. */
+export async function sessionCookieFor(app: INestApplication, userId: string): Promise<string> {
+  const { token } = await app.get(SessionService).create(userId);
+  return `${app.get(SessionCookie).name}=${token}`;
 }

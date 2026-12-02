@@ -4,12 +4,14 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createZodDto } from '../src/common/zod.js';
+import { Public } from '../src/common/decorators.js';
 import { createTestApp } from './setup/app.js';
 
 class EchoDto extends createZodDto(
   z.strictObject({ name: z.string().min(1), amount: z.number().positive() }),
 ) {}
 
+@Public()
 @Controller('test')
 class TestController {
   @Post('echo')

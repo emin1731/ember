@@ -2,8 +2,10 @@ import { Controller, Get, HttpCode, Post } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Public } from '../src/common/decorators.js';
 import { createTestApp } from './setup/app.js';
 
+@Public()
 @Controller('csrf-test')
 class CsrfTestController {
   @Get()

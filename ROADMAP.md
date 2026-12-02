@@ -135,7 +135,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Shared Zod schemas for every auth and account request (§6.1, §6.2).
   - Unit tests for each rule.
 
-- [ ] **M2.2 Sessions** · M · §9
+- [x] **M2.2 Sessions** · M · §9
   - `SessionService`: create, validate, slide expiry (at most once per day, re-send cookie), delete one, delete all, delete all except current.
   - Cookie: `__Host-ember_session` in production, `ember_session` in development; `HttpOnly`, `Secure` (production), `SameSite=Lax`, `Path=/`, `Max-Age` 30 days.
   - `SessionGuard` (global): attaches the user; unknown or expired token → `401 unauthenticated` with a clearing `Set-Cookie`.
