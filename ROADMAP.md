@@ -216,7 +216,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M3.5 Web: UI primitives** · M · §8.2, §8.4 ∥
   - `Button`, `Input`, `Dialog` (modal on desktop), `Sheet` (full screen on mobile), `Toast`, `ProgressBar`; 44 px touch targets, visible focus, keyboard navigation in dialogs.
 
-- [ ] **M3.6 Web: foods page and food form** · L · §8.1
+- [x] **M3.6 Web: foods page and food form** · L · §8.1
   - `/foods`: search (debounced 200 ms), filter (foods / recipes / archived), list, restore for archived items, create button.
   - `/foods/new`, `/foods/[id]`: `FoodForm` with kcal-from-macros hint, 15% mismatch warning, piece size and label, default unit selector.
   - Unit tests for form validation.

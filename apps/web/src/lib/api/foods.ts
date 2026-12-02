@@ -1,0 +1,46 @@
+import {
+  foodListResponseSchema,
+  foodResponseSchema,
+  type FoodRequestInput,
+  type FoodResponse,
+} from '@ember/shared';
+import { apiFetch } from './client';
+
+/** The Foods page filter: active foods, active recipes, or everything archived. */
+export type FoodFilter = 'FOOD' | 'RECIPE' | 'ARCHIVED';
+
+export interface FoodListParams {
+  q?: string;
+  filter: FoodFilter;
+  page: number;
+  size?: number;
+}
+
+function listQuery({ q, filter, page, size }: FoodListParams): string {
+  const params = new URLSearchParams({ page: String(page) });
+  if (size) params.set('size', String(size));
+  if (q) params.set('q', q);
+  if (filter === 'ARCHIVED') params.set('archived', 'true');
+  else params.set('kind', filter);
+  return params.toString();
+}
+
+export const foodsApi = {
+  list: (params: FoodListParams, signal?: AbortSignal) =>
+    apiFetch(`/foods?${listQuery(params)}`, { signal, schema: foodListResponseSchema }),
+  get: (id: string, signal?: AbortSignal) =>
+    apiFetch(`/foods/${id}`, { signal, schema: foodResponseSchema }),
+  create: (body: FoodRequestInput): Promise<FoodResponse> =>
+    apiFetch('/foods', { method: 'POST', body, schema: foodResponseSchema }),
+  update: (id: string, body: FoodRequestInput): Promise<FoodResponse> =>
+    apiFetch(`/foods/${id}`, { method: 'PUT', body, schema: foodResponseSchema }),
+  archive: (id: string) => apiFetch<void>(`/foods/${id}`, { method: 'DELETE' }),
+  restore: (id: string): Promise<FoodResponse> =>
+    apiFetch(`/foods/${id}/restore`, { method: 'POST', schema: foodResponseSchema }),
+};
+
+export const foodKeys = {
+  all: ['foods'] as const,
+  list: (q: string, filter: FoodFilter) => ['foods', 'list', { q, filter }] as const,
+  detail: (id: string) => ['foods', 'detail', id] as const,
+};
