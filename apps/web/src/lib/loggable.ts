@@ -10,10 +10,9 @@ import {
 } from '@ember/shared';
 import { parseDecimal } from './food-form';
 
-/** A food from the library in calculator form; null for recipes until their values exist (M6). */
+/** A food or recipe from the library in calculator form; null if it has no values (yet). */
 export function loggableFromFood(food: FoodResponse): Loggable | null {
   if (
-    food.kind !== 'FOOD' ||
     food.calories100 === null ||
     food.protein100 === null ||
     food.carbs100 === null ||
@@ -21,17 +20,17 @@ export function loggableFromFood(food: FoodResponse): Loggable | null {
   ) {
     return null;
   }
-  return {
-    kind: 'FOOD',
-    baseUnit: food.baseUnit,
-    per100: {
-      calories: food.calories100,
-      protein: food.protein100,
-      carbs: food.carbs100,
-      fat: food.fat100,
-    },
-    pieceSize: food.pieceSize,
+  const per100 = {
+    calories: food.calories100,
+    protein: food.protein100,
+    carbs: food.carbs100,
+    fat: food.fat100,
   };
+  if (food.kind === 'RECIPE') {
+    const servingSize = food.recipe?.servingSize;
+    return servingSize == null ? null : { kind: 'RECIPE', per100, servingSize };
+  }
+  return { kind: 'FOOD', baseUnit: food.baseUnit, per100, pieceSize: food.pieceSize };
 }
 
 /** An entry's snapshot in calculator form (food or recipe entries). */

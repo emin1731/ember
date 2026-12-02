@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui/toast';
 import { dayKey } from '@/lib/api/entries';
-import { EGG_FOOD, eggEntry, emptyDay } from '@/test/fixtures';
+import { EGG_FOOD, eggEntry, emptyDay, OATMEAL_RECIPE } from '@/test/fixtures';
 import { AddFoodDialog } from './add-food-dialog';
 
 afterEach(() => {
@@ -15,8 +15,9 @@ afterEach(() => {
 function setup() {
   let resolveCreate: (response: Response) => void = () => {};
   const fetchFn = vi.fn((url: string, init?: RequestInit) => {
-    if (url.startsWith('/api/foods/recent'))
-      return Promise.resolve(Response.json({ items: [EGG_FOOD] }));
+    if (url.startsWith('/api/foods/recent')) {
+      return Promise.resolve(Response.json({ items: [EGG_FOOD, OATMEAL_RECIPE] }));
+    }
     if (url === '/api/entries' && init?.method === 'POST') {
       return new Promise<Response>((resolve) => (resolveCreate = resolve));
     }
@@ -98,5 +99,34 @@ describe('AddFoodDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add to Breakfast' }));
     expect(screen.getByText('Enter a quantity greater than 0')).toBeTruthy();
     expect(fetchFn.mock.calls.some(([url]) => url === '/api/entries')).toBe(false);
+  });
+
+  it('logs a serving of a recipe', async () => {
+    const { fetchFn, queryClient } = setup();
+    const recipe = await screen.findByRole('button', { name: /^Morning oatmeal/ });
+    expect(recipe.textContent).toContain('Recipe');
+    expect(recipe.textContent).toContain('275 kcal per serving');
+    fireEvent.click(recipe);
+
+    expect((screen.getByLabelText('Quantity') as HTMLInputElement).value).toBe('1');
+    expect((screen.getByLabelText('Unit') as HTMLSelectElement).value).toBe('serving');
+    expect(screen.getByTestId('nutrition-preview').textContent).toContain('275 kcal');
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Breakfast' }));
+
+    await waitFor(() =>
+      expect(
+        fetchFn.mock.calls.some(([url, init]) => url === '/api/entries' && init?.method === 'POST'),
+      ).toBe(true),
+    );
+    const post = fetchFn.mock.calls.find(
+      ([url, init]) => url === '/api/entries' && init?.method === 'POST',
+    )!;
+    expect(JSON.parse(post[1]!.body as string)).toMatchObject({
+      foodId: OATMEAL_RECIPE.id,
+      quantity: 1,
+      unit: 'serving',
+    });
+    const optimistic = day(queryClient).meals[0]!.entries[0]!;
+    expect(optimistic).toMatchObject({ entryType: 'RECIPE', calories: 274.5, baseAmount: 210 });
   });
 });

@@ -35,9 +35,10 @@ export function optimisticFoodEntry(
     carbs: Number(item.per100.carbs),
     fat: Number(item.per100.fat),
   };
+  const isRecipe = item.kind === 'RECIPE';
   return {
     id: tempId(),
-    entryType: 'FOOD',
+    entryType: isRecipe ? 'RECIPE' : 'FOOD',
     foodId: food.id,
     name: food.name,
     meal: request.meal,
@@ -45,10 +46,15 @@ export function optimisticFoodEntry(
     position,
     quantity: request.quantity,
     unit: request.unit,
-    pieceLabel: food.pieceLabel,
+    pieceLabel: isRecipe ? null : food.pieceLabel,
     baseAmount: roundHalfUp(baseAmount(item, request.quantity, request.unit), 2),
     units: [],
-    snapshot: { baseUnit: food.baseUnit, per100, pieceSize: food.pieceSize, servingSize: null },
+    snapshot: {
+      baseUnit: isRecipe ? 'g' : food.baseUnit,
+      per100,
+      pieceSize: isRecipe ? null : food.pieceSize,
+      servingSize: isRecipe ? Number(item.servingSize) : null,
+    },
     ...toStored(nutrientsFor(item, request.quantity, request.unit)),
   };
 }

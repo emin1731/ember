@@ -167,11 +167,16 @@ function FoodSearch({
                   className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium">{food.name}</span>
+                    <span className="truncate font-medium">
+                      {food.name}
+                      {food.kind === 'RECIPE' && (
+                        <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-muted">
+                          Recipe
+                        </span>
+                      )}
+                    </span>
                     <span className="truncate text-sm text-ink-muted">
-                      {loggable
-                        ? `${formatKcal(food.calories100!)} kcal / 100 ${food.baseUnit}${food.note ? ` · ${food.note}` : ''}`
-                        : 'Recipe · logging recipes is coming soon'}
+                      {foodSummary(food, loggable)}
                     </span>
                   </span>
                 </button>
@@ -182,6 +187,15 @@ function FoodSearch({
       )}
     </div>
   );
+}
+
+function foodSummary(food: FoodResponse, loggable: boolean): string {
+  if (!loggable) return 'No nutrition values yet';
+  if (food.kind === 'RECIPE' && food.recipe?.servingSize != null) {
+    const perServing = (food.calories100! * food.recipe.servingSize) / 100;
+    return `${formatKcal(perServing)} kcal per serving · ${formatKcal(food.calories100!)} kcal / 100 g`;
+  }
+  return `${formatKcal(food.calories100!)} kcal / 100 ${food.baseUnit}${food.note ? ` · ${food.note}` : ''}`;
 }
 
 function QuantityStep({

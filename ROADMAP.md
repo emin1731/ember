@@ -315,7 +315,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `/recipes/new`, `/recipes/[id]`: ingredient picker (non-archived foods), quantity and unit per line, automatic vs fixed cooked weight, servings, live totals per 100 g / per serving / total.
   - Show the `food-in-use` error on the food form with links to the affected recipes.
 
-- [ ] **M6.5 Web: logging recipes** · S · §3.4
+- [x] **M6.5 Web: logging recipes** · S · §3.4
   - `QuantityInput` offers `g` and `serving` for recipes; recipe badge in search and recents.
 
 ---

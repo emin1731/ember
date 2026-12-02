@@ -62,3 +62,19 @@ export function eggEntry(overrides: Partial<EntryResponse> = {}): EntryResponse 
     ...overrides,
   };
 }
+
+/** The vector oatmeal as the API lists it: per 100 g with 6 decimals, 210 g servings. */
+export const OATMEAL_RECIPE: FoodResponse = {
+  ...EGG_FOOD,
+  id: '0193a5c2-0000-7000-8000-0000000000c1',
+  kind: 'RECIPE',
+  name: 'Morning oatmeal',
+  calories100: 130.714286,
+  protein100: 6.338095,
+  carbs100: 15.852381,
+  fat100: 4.738095,
+  pieceSize: null,
+  pieceLabel: null,
+  defaultUnit: 'serving',
+  recipe: { servings: 2, servingSize: 210, cookedWeightG: 420, cookedWeightAuto: false },
+};
