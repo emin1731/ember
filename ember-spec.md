@@ -588,9 +588,9 @@ All four meals are always present. `units` lists the units the entry can be chan
 
 | Method | Path | Body / params | Notes |
 | --- | --- | --- | --- |
-| GET | `/` | — | All goal records, newest `effectiveFrom` first |
-| GET | `/current` | `date?` | Goal in effect on a date (default today in the user's timezone), or `null` |
-| PUT | `/` | `effectiveFrom, calories, protein, carbs, fat` | `200`; creates or replaces the record for that date |
+| GET | `/` | — | `{ items }`: all goal records, newest `effectiveFrom` first |
+| GET | `/current` | `date?` | `{ goal }`: the goal in effect on a date (default today in the user's timezone), or `null` |
+| PUT | `/` | `effectiveFrom?, calories, protein, carbs, fat` | `200`; creates or replaces the record for that date (`effectiveFrom` defaults to today in the user's timezone) |
 | DELETE | `/{id}` | — | `204`; removes a goal record |
 
 ### 6.6 Statistics (`/api/stats`)

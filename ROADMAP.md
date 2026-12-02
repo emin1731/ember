@@ -277,7 +277,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** the dashboard shows remaining calories and progress, and changing goals leaves past days unchanged.
 
-- [ ] **M5.1 Goals API** · M · §3.6, §6.5
+- [x] **M5.1 Goals API** · M · §3.6, §6.5
   - Repository and service: goal for a date, replace on same `effectiveFrom`, date bounds, default effective date = today in the user's timezone.
   - `GET /goals`, `GET /goals/current`, `PUT /goals`, `DELETE /goals/{id}`; goal added to the day response.
   - Tests: changing goals effective today leaves yesterday's goal unchanged; isolation tests.

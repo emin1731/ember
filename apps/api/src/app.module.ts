@@ -14,6 +14,7 @@ import { ZodValidationPipe } from './common/zod.js';
 import { DbModule } from './db/db.module.js';
 import { EntriesModule } from './entries/entries.module.js';
 import { FoodsModule } from './foods/foods.module.js';
+import { GoalsModule } from './goals/goals.module.js';
 import { HealthModule } from './health/health.module.js';
 import { JobsModule } from './jobs/jobs.module.js';
 import { MailModule } from './mail/mail.module.js';
@@ -36,6 +37,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     AccountModule,
     FoodsModule,
     EntriesModule,
+    GoalsModule,
     JobsModule,
   ],
   providers: [

@@ -25,6 +25,8 @@ import { problems } from '../common/problems.js';
 import type { DbExecutor } from '../db/db.tokens.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
 import { FoodsRepository, type FoodRow } from '../foods/foods.repository.js';
+import { GoalsRepository } from '../goals/goals.repository.js';
+import { toGoalSnapshot } from '../goals/goals.service.js';
 import {
   EntriesRepository,
   type EntryPatch,
@@ -58,20 +60,26 @@ export class EntriesService {
   constructor(
     private readonly entries: EntriesRepository,
     private readonly foods: FoodsRepository,
+    private readonly goals: GoalsRepository,
     private readonly uow: UnitOfWork,
   ) {}
 
   /**
-   * A day's log: all four meals in order with their entries and subtotals, and the day's totals.
-   * Totals are sums of the stored entry totals (spec §4). Any valid date can be read.
+   * A day's log: all four meals in order with their entries and subtotals, the day's totals and
+   * the goal in effect that day. Totals are sums of the stored entry totals (spec §4). Any valid
+   * date can be read.
    */
   async day(user: AuthUser, date: string): Promise<DayResponse> {
-    const entries = (await this.entries.listForDay(user.id, date)).map(toEntryResponse);
+    const [rows, goal] = await Promise.all([
+      this.entries.listForDay(user.id, date),
+      this.goals.forDate(user.id, date),
+    ]);
+    const entries = rows.map(toEntryResponse);
     const meals = MEALS.map((meal) => {
       const items = entries.filter((e) => e.meal === meal);
       return { meal, entries: items, totals: sumStored(items) };
     });
-    return { date, meals, totals: sumStored(entries), goal: null }; // goal: roadmap M5.1
+    return { date, meals, totals: sumStored(entries), goal: goal ? toGoalSnapshot(goal) : null };
   }
 
   /** Logs a food: copies its nutrition into the entry and computes the totals from that copy. */
