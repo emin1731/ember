@@ -77,7 +77,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Tests: timezone edges (e.g. 23:30 in `Pacific/Auckland`), 91-day range → 13 buckets ending on the end date.
   - Done when: the package builds and both apps can import it.
 
-- [ ] **M1.3 Local infrastructure** · S · §10
+- [x] **M1.3 Local infrastructure** · S · §10
   - `docker-compose.dev.yml`: `postgres:18` (volume at `/var/lib/postgresql`) and Mailpit.
   - `.env.example` with every variable from §11, plus dev values (`APP_BASE_URL=http://localhost:3000`).
   - Done when: `docker compose -f docker-compose.dev.yml up -d` gives a reachable database and the Mailpit UI.
