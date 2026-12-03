@@ -136,6 +136,53 @@ Open the site, register, and confirm the email (step 4).
 
    It must land in the **inbox**, not spam. In Gmail, *Show original* must say `PASS` for SPF, DKIM and DMARC. Then register on the site and check that the verification email arrives the same way.
 
+### 5. Backups
+
+[`deploy/backup.sh`](deploy/backup.sh) dumps the database to `/opt/backups`, checks that the dump can be read back, keeps 14 days, and copies it to an rclone **crypt** remote, so backups are encrypted before they leave the server. The remote keeps 14 days too.
+
+1. Create a bucket (e.g. `ember-backups` in Contabo Object Storage, EU region) and an access key for it.
+2. Configure rclone as the `ember` user. The prompts keep the secrets out of your shell history. **Store the two crypt passphrases in your password manager**: without them the backups cannot be decrypted.
+
+   ```bash
+   read -rsp 'Access key: ' AK; echo; read -rsp 'Secret key: ' SK; echo
+   rclone config create ember-s3 s3 provider Other endpoint https://eu2.contabostorage.com \
+     access_key_id "$AK" secret_access_key "$SK"     # use the endpoint shown in your Contabo panel
+   read -rsp 'Backup passphrase: ' P1; echo; read -rsp 'Second passphrase (salt): ' P2; echo
+   rclone config create ember-crypt crypt remote ember-s3:ember-backups password "$P1" password2 "$P2"
+   unset AK SK P1 P2
+   ```
+
+3. In `.env`: `BACKUP_REMOTE=ember-crypt:backups`. Optional: `BACKUP_PING_URL` with a heartbeat check URL (e.g. from healthchecks.io, set to expect one ping a day) to get an alert when backups stop.
+4. Run it once and check the remote: `./deploy/backup.sh && rclone ls ember-crypt:backups`. The raw bucket (`rclone ls ember-s3:ember-backups`) shows only encrypted names.
+5. Schedule it with `crontab -e` (the server clock is UTC):
+
+   ```text
+   0 3 * * * /opt/ember/deploy/backup.sh >> /opt/backups/backup.log 2>&1
+   ```
+
+**Restore test.** Restore a backup into a scratch database next to the live one, compare row counts, and drop it again. The live database is not touched. Do this once after setup, and after major migrations:
+
+```bash
+./deploy/restore-test.sh                                   # newest local dump
+# or one fetched from the off-site copy (also proves decryption works):
+rclone copy ember-crypt:backups/ember-2026-12-03-0300.dump /tmp/restore
+./deploy/restore-test.sh /tmp/restore/ember-2026-12-03-0300.dump && rm -r /tmp/restore
+```
+
+| Restore test | Where | Result |
+| --- | --- | --- |
+| 2026-12-03 | Local production stack, with a dump fetched back from a test crypt remote | Row counts matched; full restore drill also passed |
+| _not yet_ | Production server | |
+
+**Restoring for real** (data loss, or moving to a new server). The site is down during this:
+
+```bash
+docker compose stop caddy web api
+docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < /opt/backups/ember-YYYY-MM-DD-HHMM.dump
+docker compose up --detach --wait
+```
+
 ### Updating
 
 ```bash

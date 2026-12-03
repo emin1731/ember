@@ -939,7 +939,9 @@ ember/
 │           └── limits.ts             # every limit from section 4.1
 ├── deploy/
 │   ├── Caddyfile
-│   └── backup.sh
+│   ├── setup-server.sh               # one-time VPS setup (user, SSH, ufw, updates, Docker)
+│   ├── backup.sh                     # nightly pg_dump → rclone crypt remote
+│   └── restore-test.sh               # restore a dump into a scratch database
 ├── docker-compose.yml
 ├── docker-compose.dev.yml            # local Postgres 18 + Mailpit for dev email
 ├── pnpm-workspace.yaml
@@ -1027,6 +1029,7 @@ The Content-Security-Policy is not set here: the Next.js proxy sets it for pages
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | provider credentials | SMTP auth |
 | `MAIL_FROM` | `Ember <no-reply@example.com>` | Sender address (domain must be verified with the provider) |
 | `BACKUP_REMOTE` | `ember-crypt:backups` | rclone remote (a `crypt` remote over S3-compatible storage) |
+| `BACKUP_PING_URL` | `https://hc-ping.com/…` | Optional. Pinged after each successful backup (heartbeat monitoring) |
 | `PRIVACY_CONTACT_EMAIL` | `privacy@example.com` | Optional. Shown on `/privacy` for questions and requests (web container, read per request) |
 
 After setting the `MAIL_*` values, check delivery with `docker compose exec api node dist/mail/send-test-email.js you@example.com`: it sends one plain email with the configured sender, and must land in the inbox with SPF, DKIM and DMARC passing.
@@ -1051,21 +1054,14 @@ If a migration fails, the API container exits and Caddy returns `502` for `/api`
 
 **Backups**
 
-`deploy/backup.sh` runs nightly via cron (03:00):
+`deploy/backup.sh` runs nightly via cron (03:00 UTC):
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd /opt/ember
-source .env
-FILE="/opt/backups/ember-$(date +%F).dump"
-docker compose exec -T db pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > "$FILE"
-find /opt/backups -name 'ember-*.dump' -mtime +14 -delete
-rclone copy "$FILE" "$BACKUP_REMOTE"
-```
+- `pg_dump -Fc` runs inside the db container with its own credentials (`.env` is not sourced: values such as `MAIL_FROM=Ember <…>` are not valid shell). The dump goes to `/opt/backups/ember-YYYY-MM-DD-HHMM.dump` (mode 600) through a `.partial` file, and `pg_restore --list` must read it back before it counts as a backup.
+- Local copies older than 14 days are deleted.
+- Off-site copies go to Contabo Object Storage (or another S3-compatible bucket) through an rclone `crypt` remote (`BACKUP_REMOTE`), so backups are encrypted before they leave the server; `rclone delete --min-age 14d` keeps 14 days there too.
+- If `BACKUP_PING_URL` is set, it is pinged after a successful backup, so a heartbeat monitor alerts when backups stop.
 
-- Off-site copies go to Contabo Object Storage (or another S3-compatible bucket) through an rclone `crypt` remote, so backups are encrypted before they leave the server. The remote keeps 14 days as well (lifecycle rule or `rclone delete --min-age 14d`).
-- Test a restore (`pg_restore` into a scratch database) once after setup and after major migrations.
+`deploy/restore-test.sh [file]` restores a dump (default: the newest) into a scratch database next to the live one, prints row counts of both, and drops the scratch database. Run it once after setup and after major migrations, and record the date in the README.
 
 **Monitoring**
 

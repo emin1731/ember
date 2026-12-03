@@ -375,6 +375,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [ ] **M8.4 Backups** · M · §11
   - `deploy/backup.sh`, cron at 03:00, rclone `crypt` remote, 14-day retention locally and remotely.
   - **Restore test** into a scratch database; record the date in the README.
+  - Repo part done: `deploy/backup.sh` (crypt copy, retention on both sides, failure cleanup, optional heartbeat ping) and `deploy/restore-test.sh`, tested on the local production stack with a test crypt remote, plus a full restore drill; runbook in README. **Waiting:** bucket, rclone remote and cron on the server, and the restore test there.
 
 - [ ] **M8.5 Monitoring** · S · §11
   - Uptime monitor on `/api/health`; confirm log rotation works.
