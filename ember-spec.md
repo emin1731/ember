@@ -713,7 +713,7 @@ Unknown fields are ignored. Each item is validated with the same shared Zod sche
 
 ## 8. Frontend
 
-Five main screens behind login, reachable from a bottom tab bar on mobile and a left sidebar on desktop. Logging food from the dashboard should take three interactions: tap "+" on a meal, pick a food, confirm the quantity.
+Five main screens behind login, reachable from a bottom tab bar on mobile and a top navigation bar on desktop. Logging food from the dashboard should take three interactions: tap "+" on a meal, pick a food, confirm the quantity.
 
 ### 8.1 Pages and routes
 
@@ -744,7 +744,7 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 
 ### 8.2 Key components
 
-- `AppShell` — sidebar (desktop) / bottom tabs (mobile): Today, Foods, Stats, Goals, Settings.
+- `AppShell` — sticky top navigation bar (desktop: logo left, links right) / bottom tabs (mobile): Today, Foods, Stats, Goals, Settings.
 - `DateNavigator` — previous/next arrows, date label, "Today" button, calendar popover; limited to the allowed date range.
 - `DailySummary` — calories consumed, goal, remaining; a ring or bar for progress.
 - `MacroProgress` — three progress bars (protein, carbs, fat), grams versus goal.

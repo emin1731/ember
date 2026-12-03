@@ -33,34 +33,36 @@ const NAV = [
   },
 ];
 
-/** Sidebar on desktop, bottom tab bar on mobile (spec §8.2). */
+/** Top navigation bar on desktop, bottom tab bar on mobile (spec §8.2). */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-dvh md:flex">
-      <nav aria-label="Main" className="hidden w-56 shrink-0 border-r border-line p-4 md:block">
-        <div className="mb-6 flex items-center gap-2 px-2">
-          <Flame aria-hidden className="size-6 text-accent" />
-          <span className="font-semibold">Ember</span>
-        </div>
-        <ul className="flex flex-col gap-1">
-          {NAV.map(({ href, label, Icon, active }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={active(pathname) ? 'page' : undefined}
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-surface-muted aria-[current=page]:text-accent-strong"
-              >
-                <Icon aria-hidden className="size-5" />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-30 hidden border-b border-line bg-surface/95 backdrop-blur md:block">
+        <nav aria-label="Main" className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4">
+          <div className="flex items-center gap-2">
+            <Flame aria-hidden className="size-6 text-accent" />
+            <span className="font-semibold">Ember</span>
+          </div>
+          <ul className="ml-auto flex items-center gap-1">
+            {NAV.map(({ href, label, Icon, active }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active(pathname) ? 'page' : undefined}
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-surface-muted aria-[current=page]:text-accent-strong"
+                >
+                  <Icon aria-hidden className="size-5" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
 
-      <div className="min-w-0 flex-1 pb-20 md:pb-0">{children}</div>
+      <div className="pb-20 md:pb-0">{children}</div>
 
       <nav
         aria-label="Main"

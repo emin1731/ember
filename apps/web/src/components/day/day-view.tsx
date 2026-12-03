@@ -62,7 +62,8 @@ export function DayView({ date }: { date: string }) {
         </div>
       ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-[1fr_20rem] md:items-start">
-          <div className="flex flex-col gap-4 md:col-start-2 md:row-start-1 md:sticky md:top-6">
+          {/* Sticks below the 64 px navigation bar. */}
+          <div className="flex flex-col gap-4 md:col-start-2 md:row-start-1 md:sticky md:top-22">
             <DailySummary totals={day.data.totals} goal={day.data.goal} />
             <MacroProgress totals={day.data.totals} goal={day.data.goal} />
           </div>
