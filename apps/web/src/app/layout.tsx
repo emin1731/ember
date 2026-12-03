@@ -17,11 +17,21 @@ const bebas = Bebas_Neue({
 export const metadata: Metadata = {
   title: 'Ember',
   description: 'Fast calorie and macro tracking',
+  applicationName: 'Ember',
+  // "Add to Home Screen" on iOS: opens full screen with its own icon (app/apple-icon.png) and name.
+  // The default status bar keeps dark text over the light canvas.
+  appleWebApp: { capable: true, title: 'Ember', statusBarStyle: 'default' },
+  // Older iOS versions read only Apple's own tag, not the manifest.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
+  // Numbers like "2600" are calories, not phone numbers.
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Lets env(safe-area-inset-*) work, so the tab bar and sheets clear the home indicator.
+  viewportFit: 'cover',
   themeColor: '#e9edeb',
 };
 

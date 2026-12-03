@@ -67,7 +67,7 @@ export function DateNavigator({
             const value = event.target.value;
             if (isIsoDate(value) && value >= min && value <= max) router.push(`/day/${value}`);
           }}
-          className="min-h-11 rounded-full bg-surface px-4 text-sm ring-1 ring-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="min-h-11 rounded-full bg-surface px-4 text-base ring-1 ring-line sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
         {dayLink(next, next <= max, 'Next day', <ChevronRight aria-hidden className="size-5" />)}
         {date !== today && (

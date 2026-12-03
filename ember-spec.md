@@ -787,7 +787,9 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
   - **Type:** Inter for text and Bebas Neue (a condensed display face, uppercase) for page titles and big numbers, both self-hosted by `next/font` at build time (no requests to Google).
   - **Shape:** pill buttons, pill navigation and segmented controls, round icon buttons, 16 px rounded fields.
 - Layout: on desktop a top bar with the "EMBER" wordmark (text only, in the display face), pill navigation and the user (a white initials avatar, name, email); on mobile a small top bar with the wordmark and avatar, and a floating dark tab bar at the bottom.
-- Mobile-first layout, single column below 768 px; two columns on desktop (meals left, summary and macros right).
+- Mobile-first layout, single column below 768 px; two columns on desktop (meals left, summary and macros right). Lists stack their details under the name on phones (name, note, then nutrition, each fact kept on one line) instead of squeezing them into one row; nothing scrolls sideways at 320 px.
+- Inputs use 16 px text on phones, so iOS Safari doesn't zoom in when a field is focused.
+- Add to Home Screen: a web app manifest (`app/manifest.ts`: `display: standalone`, canvas colours, 192/512 px icons, also maskable), an `apple-touch-icon` (`app/apple-icon.png`, 180 px) and Apple's web-app meta tags (title "Ember", default status bar). The flame logo is the icon. `viewport-fit=cover` with `env(safe-area-inset-*)` keeps the header, tab bar, toasts and full-screen sheets clear of the notch and home indicator. The proxy lets the manifest and icons through without a session. Not a full PWA: there is no service worker or offline mode.
 - Touch targets at least 44 × 44 px; numeric keypad (`inputmode="decimal"`) for quantities.
 - No icon fonts (inline SVG icons from lucide-react).
 - Accessible: labelled inputs, keyboard navigation in dialogs, visible focus states, colour never the only signal (over-goal values also get a text label). Dialogs focus their main field when they open (`data-autofocus`). `e2e/tests/a11y.spec.ts` enforces this: axe (WCAG 2.2 A/AA) on every page and dialog, 44 × 44 px targets (links inside sentences excepted; a radio or checkbox counts its label), and a keyboard-only logging flow.
@@ -1161,7 +1163,7 @@ These were deliberately left out to keep v1 simple; the schema and API leave roo
 - Goals that differ by day of week (training vs rest days).
 - Macro charts over time (stacked or line charts) in statistics.
 - CSV export of the food log for analysis in spreadsheets.
-- PWA support (installable, offline viewing of today's log).
+- Offline support (a service worker for viewing today's log offline); the app is already installable to the home screen (§8.4).
 - Body weight tracking alongside calories.
 - A CAPTCHA (e.g. Cloudflare Turnstile) on registration and forgot-password, if signup abuse appears.
 - PostgreSQL row-level security as a second layer of data isolation.

@@ -61,7 +61,7 @@ export function Dialog({
       className={`m-auto bg-card p-0 text-ink backdrop:bg-ink/35 backdrop:backdrop-blur-sm ${VARIANTS[variant]}`}
     >
       {open && (
-        <div className="flex h-full flex-col gap-4 p-4 sm:p-6">
+        <div className="flex h-full flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2

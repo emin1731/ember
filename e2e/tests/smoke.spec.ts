@@ -36,6 +36,40 @@ test('Caddy adds the security headers', async ({ request }) => {
   expect(headers['server']).toBeUndefined();
 });
 
+test('the app can be added to the home screen without logging in first', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/login');
+  const head = page.locator('head');
+  await expect(head.locator('link[rel="manifest"]')).toHaveAttribute(
+    'href',
+    '/manifest.webmanifest',
+  );
+  await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  await expect(head.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
+    'content',
+    'Ember',
+  );
+  await expect(head.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    /viewport-fit=cover/,
+  );
+
+  // Fetched by the browser and iOS without a session: none of these may redirect to /login.
+  const manifest = await request.get('/manifest.webmanifest', { maxRedirects: 0 });
+  expect(manifest.status()).toBe(200);
+  const { display, start_url, icons } = await manifest.json();
+  expect(display).toBe('standalone');
+  expect(start_url).toBe('/');
+  const appleIcon = await head.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  for (const src of [appleIcon, ...icons.map((icon: { src: string }) => icon.src)]) {
+    const icon = await request.get(src!, { maxRedirects: 0 });
+    expect(icon.status(), src!).toBe(200);
+    expect(icon.headers()['content-type'], src!).toBe('image/png');
+  }
+});
+
 test('the API is served under /api with a locked-down CSP', async ({ request }) => {
   const response = await request.get('/api/health');
   expect(response.status()).toBe(200);

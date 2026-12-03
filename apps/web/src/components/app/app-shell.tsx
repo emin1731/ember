@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <header className="flex items-center justify-between px-4 pt-4 md:hidden">
+      <header className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] md:hidden">
         <div className="flex items-center gap-2.5">
           <span className="font-display text-3xl uppercase leading-none tracking-wide">Ember</span>
         </div>
@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <div className="pb-28 md:pb-10">{children}</div>
+      <div className="pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-10">{children}</div>
 
       <nav
         aria-label="Main"

@@ -4,7 +4,7 @@ import { LIMITS, roundHalfUp, type FoodResponse } from '@ember/shared';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, Plus, Upload } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
@@ -117,7 +117,7 @@ export function FoodsPage() {
   );
 }
 
-function describe(food: FoodResponse): string {
+function describe(food: FoodResponse): string[] {
   const parts: string[] = [];
   if (food.calories100 !== null)
     parts.push(`${formatKcal(food.calories100)} kcal / 100 ${food.baseUnit}`);
@@ -127,7 +127,7 @@ function describe(food: FoodResponse): string {
   if (food.recipe?.servingSize != null) {
     parts.push(`1 serving = ${formatQuantity(roundHalfUp(food.recipe.servingSize, 1))} g`);
   }
-  return parts.join(' · ');
+  return parts;
 }
 
 function FoodRow({ food }: { food: FoodResponse }) {
@@ -136,27 +136,40 @@ function FoodRow({ food }: { food: FoodResponse }) {
     <li className="flex items-center gap-2">
       <Link
         href={href}
-        className="flex min-h-16 flex-1 items-center gap-3 px-4 py-2.5 hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+        // Phones: name, note and nutrition stacked next to the letter tile. Wider screens: the
+        // nutrition moves to the right of the name.
+        className="grid min-h-16 min-w-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_1rem] items-center gap-x-3 px-4 py-2.5 hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_1rem]"
       >
         <span
           aria-hidden
-          className={`flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-xl ${food.kind === 'RECIPE' ? 'bg-ink text-white' : 'bg-surface-muted text-ink'}`}
+          className={`row-span-2 flex size-10 items-center justify-center rounded-xl font-display text-xl sm:row-span-1 ${food.kind === 'RECIPE' ? 'bg-ink text-white' : 'bg-surface-muted text-ink'}`}
         >
           {food.name.trim().charAt(0).toUpperCase()}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-medium">
-            {food.name}
+        <span className="col-start-2 row-start-1 flex min-w-0 flex-col">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-medium">{food.name}</span>
             {food.kind === 'RECIPE' && (
-              <span className="ml-2 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-ink">
+              <span className="shrink-0 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-ink">
                 Recipe
               </span>
             )}
           </span>
           {food.note && <span className="truncate text-sm text-ink-muted">{food.note}</span>}
         </span>
-        <span className="shrink-0 text-right text-sm text-ink-muted">{describe(food)}</span>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
+        <span className="col-start-2 text-sm text-ink-muted sm:col-start-3 sm:row-start-1 sm:truncate sm:text-right">
+          {/* Each fact stays on one line; on phones the list wraps only between facts. */}
+          {describe(food).map((part, i) => (
+            <Fragment key={part}>
+              {i > 0 && ' · '}
+              <span className="whitespace-nowrap">{part}</span>
+            </Fragment>
+          ))}
+        </span>
+        <ChevronRight
+          aria-hidden
+          className="col-start-3 row-span-2 row-start-1 size-4 text-ink-muted sm:col-start-4 sm:row-span-1"
+        />
       </Link>
       {food.archived && <RestoreButton food={food} />}
     </li>

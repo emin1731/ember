@@ -177,7 +177,7 @@ export function ImportPage() {
               value={fileName ? '' : text}
               placeholder={fileName ? `Using ${fileName}` : '{ "version": 1, "foods": [ … ] }'}
               onChange={(event) => changeText(event.target.value, null)}
-              className="rounded-2xl border border-line bg-surface p-4 font-mono text-sm outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10"
+              className="rounded-2xl border border-line bg-surface p-4 font-mono text-base outline-none sm:text-sm focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10"
             />
           </div>
           {localError && <Alert tone="error">{localError}</Alert>}

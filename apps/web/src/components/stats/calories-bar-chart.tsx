@@ -112,7 +112,7 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
           <ComposedChart
             data={data}
             barCategoryGap={CATEGORY_GAP}
-            margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
+            margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
           >
             <XAxis
               dataKey="label"

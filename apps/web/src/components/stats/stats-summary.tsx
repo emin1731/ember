@@ -15,10 +15,12 @@ function Item({
 }) {
   return (
     <div
-      className={`flex flex-col rounded-[var(--radius-card)] p-5 ${dark ? 'bg-night text-white' : 'bg-card'}`}
+      className={`flex flex-col rounded-[var(--radius-card)] p-4 sm:p-5 ${dark ? 'bg-night text-white' : 'bg-card'}`}
     >
       <dt className={`text-sm ${dark ? 'text-night-muted' : 'text-ink-muted'}`}>{label}</dt>
-      <dd className="mt-3 font-display text-4xl uppercase leading-none tracking-wide">{value}</dd>
+      <dd className="mt-3 font-display text-3xl uppercase leading-none tracking-wide sm:text-4xl">
+        {value}
+      </dd>
       {detail && (
         <dd className={`mt-2 text-sm ${dark ? 'text-night-muted' : 'text-ink-muted'}`}>{detail}</dd>
       )}
@@ -37,7 +39,7 @@ export function StatsSummary({ stats }: { stats: StatsResponse }) {
 
   return (
     <section aria-label="Summary">
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Item
           label="Average calories"
           value={`${formatKcal(averages.calories)} kcal`}
