@@ -334,7 +334,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `/stats`: Week / Month / 3 Months tabs, arrows by one period, `CaloriesBarChart` (bars + stepped goal line with gaps), weekly bars via `weekBuckets` for 3 months, summary ("18 of 21 days").
   - Tap a day bar → `/day/[date]`; tap a week bar → Week view ending on that week's last day.
 
-- [ ] **M7.3 Import format and preview** · L · §7 ∥ (needs only M3)
+- [x] **M7.3 Import format and preview** · L · §7 ∥ (needs only M3)
   - Shared `ImportFormatV1` schema reusing the food rules; unknown fields ignored.
   - `POST /foods/import/preview`: raw JSON body, `413` / `400` on oversize or malformed JSON; groups new / duplicates (side by side, recipe warnings) / invalid (index, name, reasons); recipe-name match and in-file duplicates are invalid; limit check.
 

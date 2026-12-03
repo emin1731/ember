@@ -15,12 +15,15 @@ import { problems } from '../common/problems.js';
 import { isUniqueViolation } from '../db/db-errors.js';
 import type { DbExecutor } from '../db/db.tokens.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
+import { foodInUseConflict, riskyChange } from './food-in-use.js';
 import { foodValues, recipeValues, toFoodResponse } from './food.mapper.js';
-import { FoodsRepository, type FoodRow, type IngredientValues } from './foods.repository.js';
+import {
+  ACTIVE_NAME_INDEX,
+  FoodsRepository,
+  type FoodRow,
+  type IngredientValues,
+} from './foods.repository.js';
 import { RecipesService } from './recipes.service.js';
-
-/** Unique index on active names (shared by foods and recipes). */
-const ACTIVE_NAME_INDEX = 'ux_foods_user_name_active';
 
 @Injectable()
 export class FoodsService {
@@ -137,20 +140,10 @@ export class FoodsService {
    * removed if any recipe uses it in pieces. Other changes are fine; those recipes recalculate.
    */
   private async assertRecipesStillWork(user: AuthUser, existing: FoodRow, food: FoodRequest) {
-    const baseUnitChanged = existing.baseUnit !== food.baseUnit;
-    const pieceRemoved = existing.pieceSize !== null && food.pieceSize === null;
-    if (!baseUnitChanged && !pieceRemoved) return;
-
-    const recipes = await this.foods.recipesUsing(user.id, existing.id);
-    const blocking = baseUnitChanged ? recipes : recipes.filter((r) => r.usesPiece);
-    if (blocking.length > 0) {
-      throw problems.foodInUse(
-        baseUnitChanged
-          ? 'Recipes use this food, so its unit cannot change.'
-          : 'Recipes use this food in pieces, so its piece size cannot be removed.',
-        blocking.map(({ id, name }) => ({ id, name })),
-      );
-    }
+    const change = riskyChange(existing, food);
+    if (change === null) return;
+    const conflict = foodInUseConflict(change, await this.foods.recipesUsing(user.id, existing.id));
+    if (conflict) throw problems.foodInUse(conflict.message, conflict.recipes);
   }
 
   private async withNameCheck<T>(write: () => Promise<T>): Promise<T> {

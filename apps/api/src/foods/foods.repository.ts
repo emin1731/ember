@@ -4,6 +4,9 @@ import { alias } from 'drizzle-orm/pg-core';
 import { DRIZZLE, type Database, type DbExecutor } from '../db/db.tokens.js';
 import { foods, recipeIngredients } from '../db/schema.js';
 
+/** Unique index on active names (foods and recipes share one namespace). */
+export const ACTIVE_NAME_INDEX = 'ux_foods_user_name_active';
+
 export type FoodRow = typeof foods.$inferSelect;
 export type FoodValues = Pick<
   typeof foods.$inferInsert,
@@ -208,6 +211,57 @@ export class FoodsRepository {
       .update(foods)
       .set({ lastUsedAt: sql`now()` })
       .where(and(eq(foods.userId, userId), inArray(foods.id, ids), isNull(foods.archivedAt)));
+  }
+
+  /** Active foods and recipes whose lower-cased name is one of `names` (already lower-cased). */
+  async findActiveByLowerNames(
+    userId: string,
+    names: string[],
+    db: DbExecutor = this.db,
+  ): Promise<FoodRow[]> {
+    if (names.length === 0) return [];
+    return db
+      .select()
+      .from(foods)
+      .where(
+        and(
+          eq(foods.userId, userId),
+          isNull(foods.archivedAt),
+          inArray(sql`lower(${foods.name})`, names),
+        ),
+      );
+  }
+
+  async insertMany(userId: string, values: FoodValues[], db: DbExecutor = this.db): Promise<void> {
+    if (values.length === 0) return;
+    await db.insert(foods).values(values.map((v) => ({ ...v, userId })));
+  }
+
+  /** {@link recipesUsing} for several foods at once, keyed by food id. */
+  async recipesUsingAny(
+    userId: string,
+    foodIds: string[],
+    db: DbExecutor = this.db,
+  ): Promise<Map<string, RecipeUsage[]>> {
+    const byFood = new Map<string, RecipeUsage[]>();
+    if (foodIds.length === 0) return byFood;
+    const recipe = alias(foods, 'recipe');
+    const rows = await db
+      .select({
+        foodId: recipeIngredients.foodId,
+        id: recipe.id,
+        name: recipe.name,
+        usesPiece: sql<boolean>`bool_or(${recipeIngredients.unit} = 'piece')`,
+      })
+      .from(recipeIngredients)
+      .innerJoin(recipe, eq(recipe.id, recipeIngredients.recipeId))
+      .where(and(inArray(recipeIngredients.foodId, foodIds), eq(recipe.userId, userId)))
+      .groupBy(recipeIngredients.foodId, recipe.id, recipe.name)
+      .orderBy(recipe.name);
+    for (const { foodId, ...usage } of rows) {
+      byFood.set(foodId, [...(byFood.get(foodId) ?? []), usage]);
+    }
+    return byFood;
   }
 
   /** The user's recipes (active or archived) that use a food as an ingredient. */

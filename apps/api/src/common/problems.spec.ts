@@ -27,6 +27,15 @@ describe('toProblem', () => {
     ]);
   });
 
+  it('maps body-parser errors wrapped by Nest’s Express adapter', () => {
+    const parseError = Object.assign(new SyntaxError('Unexpected end of JSON input'), {
+      type: 'entity.parse.failed',
+      status: 400,
+    });
+    const wrapped = new BadRequestException(parseError.message, { cause: parseError });
+    expect(toProblem(wrapped).errors).toEqual([{ field: 'body', message: 'Malformed JSON' }]);
+  });
+
   it('turns anything else into a generic 500', () => {
     expect(toProblem(new Error('boom'))).toEqual({
       type: '/problems/internal',

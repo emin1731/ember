@@ -4,6 +4,7 @@ import {
   toStored,
   type FoodRequest,
   type FoodResponse,
+  type ImportedFood,
   type RecipeComputation,
   type RecipeDetailResponse,
   type RecipeRequest,
@@ -48,6 +49,22 @@ export function toFoodResponse(
     lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** A food (kind FOOD) in the import/export shape. */
+export function toImportedFood(row: FoodRow): ImportedFood {
+  return {
+    name: row.name,
+    note: row.note,
+    baseUnit: row.baseUnit,
+    calories100: Number(row.calories100),
+    protein100: Number(row.protein100),
+    carbs100: Number(row.carbs100),
+    fat100: Number(row.fat100),
+    pieceSize: toNumber(row.pieceSize),
+    pieceLabel: row.pieceLabel,
+    defaultUnit: row.defaultUnit as ImportedFood['defaultUnit'],
   };
 }
 

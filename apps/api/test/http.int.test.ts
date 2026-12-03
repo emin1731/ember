@@ -79,7 +79,10 @@ describe('HTTP foundation', () => {
       .set(json)
       .send('{"name":')
       .expect(400);
-    expect(res.body.type).toBe('/problems/validation');
+    expect(res.body).toMatchObject({
+      type: '/problems/validation',
+      errors: [{ field: 'body', message: 'Malformed JSON' }],
+    });
   });
 
   it('rejects bodies over 1 MB with a payload-too-large problem', async () => {

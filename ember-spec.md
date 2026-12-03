@@ -693,7 +693,9 @@ Unknown fields are ignored. Each item is validated with the same shared Zod sche
    - **new**;
    - **duplicates**, with existing and imported values side by side, and a warning when updating would break a recipe (`food-in-use` rules);
    - **invalid**, each with its index, name and the exact reasons.
-   A name that matches an active **recipe** is invalid ("name is used by a recipe"). Duplicates within the same file: the first occurrence wins; later ones are invalid.
+   A name that matches an active **recipe** is invalid ("name is used by a recipe"). Duplicates within the same file: the first valid occurrence wins; later ones are invalid. Archived foods do not count as duplicates.
+
+   Response: `{ new: [{ index, food }], duplicates: [{ index, existing: { id, …food }, imported: food, warning: { message, recipes: [{ id, name }] } | null }], invalid: [{ index, name, reasons: [{ field, message }] }], limit: { active, max, adding, exceeded } }`. `index` is the item's position in `foods`, counted from 0; `food` uses the food request fields (`baseUnit`, `calories100`, …) after normalization; `reasons` use the file's field names (`per`, `calories`, …). A file that is not an object with `version: 1` and 1–1,000 `foods` is rejected with `400`.
 4. The user reviews the preview and picks a duplicate strategy: **Skip** (default) or **Update existing**.
 5. On confirm, the frontend sends the same JSON to `POST /api/foods/import?duplicateStrategy=…`. The backend re-validates everything (it never trusts the preview) and writes all valid items in a single transaction. Invalid items are skipped; if the write fails, nothing is saved.
 6. The result shows counts: created, updated, skipped, invalid.

@@ -118,8 +118,9 @@ const TITLE_BY_STATUS: Record<number, string> = {
 };
 
 /**
- * Errors thrown by Express's body parser (they reach Nest's exception filter) carry an HTTP
- * status and a `type` such as `entity.too.large`.
+ * Errors thrown by Express's body parser carry an HTTP status and a `type` such as
+ * `entity.too.large`. Nest's Express adapter wraps them in an HttpException, keeping the original
+ * as its `cause`.
  */
 interface BodyParserError {
   status: number;
@@ -145,17 +146,21 @@ function fromStatus(status: number, detail?: string): ProblemDetails {
   };
 }
 
+function fromBodyParser(error: BodyParserError): ProblemDetails {
+  if (error.type === 'entity.parse.failed') {
+    return { ...fromStatus(400), errors: [{ field: 'body', message: 'Malformed JSON' }] };
+  }
+  return fromStatus(error.status);
+}
+
 /** Maps any thrown value to problem details. Unknown errors become a generic 500. */
 export function toProblem(error: unknown): ProblemDetails {
   if (error instanceof ProblemException) return error.problem;
-  if (isBodyParserError(error)) {
-    if (error.type === 'entity.parse.failed') {
-      return { ...fromStatus(400), errors: [{ field: 'body', message: 'Malformed JSON' }] };
-    }
-    return fromStatus(error.status);
-  }
+  if (isBodyParserError(error)) return fromBodyParser(error);
   if (error instanceof HttpException) {
-    return fromStatus(error.getStatus());
+    return isBodyParserError(error.cause)
+      ? fromBodyParser(error.cause)
+      : fromStatus(error.getStatus());
   }
   return fromStatus(500);
 }
