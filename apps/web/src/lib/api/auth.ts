@@ -1,5 +1,6 @@
 import {
   meResponseSchema,
+  registerResponseSchema,
   type ChangeEmailRequest,
   type ChangePasswordRequest,
   type DeleteAccountRequest,
@@ -16,7 +17,8 @@ export const authApi = {
   me: (signal?: AbortSignal) => apiFetch('/auth/me', { signal, schema: meResponseSchema }),
   login: (body: LoginRequest) =>
     apiFetch('/auth/login', { method: 'POST', body, schema: meResponseSchema }),
-  register: (body: RegisterRequest) => apiFetch<void>('/auth/register', { method: 'POST', body }),
+  register: (body: RegisterRequest) =>
+    apiFetch('/auth/register', { method: 'POST', body, schema: registerResponseSchema }),
   verifyEmail: (token: string) =>
     apiFetch<void>('/auth/verify-email', { method: 'POST', body: { token } }),
   resendVerification: () => apiFetch<void>('/auth/resend-verification', { method: 'POST' }),

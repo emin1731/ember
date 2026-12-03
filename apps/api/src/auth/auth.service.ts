@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { LoginRequest, MeResponse, RegisterRequest } from '@ember/shared';
+import type { LoginRequest, MeResponse, RegisterRequest, RegisterResponse } from '@ember/shared';
 import { problems } from '../common/problems.js';
+import { AppConfig } from '../config/app-config.js';
 import { isUniqueViolation } from '../db/db-errors.js';
 import { UnitOfWork } from '../db/unit-of-work.js';
 import { MailService } from '../mail/mail.service.js';
@@ -32,19 +33,23 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly mail: MailService,
     private readonly uow: UnitOfWork,
+    private readonly config: AppConfig,
   ) {}
 
   /**
    * Registration never reveals whether the email is taken (spec §3.1): the caller always gets the
-   * same response, the password is always hashed, and email goes out in the background.
+   * same response, the password is always hashed, and email goes out in the background. With
+   * verification off, the new account is verified at once and no confirmation email is sent.
    */
-  async register(input: RegisterRequest): Promise<void> {
+  async register(input: RegisterRequest): Promise<RegisterResponse> {
+    const verificationRequired = this.config.emailVerificationRequired;
+    const response = { verificationRequired };
     this.passwords.assertPolicy(input.password, input.email, 'password');
     const passwordHash = await this.passwords.hash(input.password);
 
     if (await this.users.findByEmail(input.email)) {
       this.sendAccountExists(input.email);
-      return;
+      return response;
     }
 
     let user: UserRow;
@@ -54,14 +59,16 @@ export class AuthService {
         passwordHash,
         displayName: input.displayName,
         timezone: input.timezone,
+        emailVerified: !verificationRequired,
       });
     } catch (error) {
       // Someone registered the same email between the lookup and the insert.
       if (!isUniqueViolation(error, 'ux_users_email')) throw error;
       this.sendAccountExists(input.email);
-      return;
+      return response;
     }
-    await this.sendVerification(user);
+    if (verificationRequired) await this.sendVerification(user);
+    return response;
   }
 
   /**
@@ -72,9 +79,13 @@ export class AuthService {
     input: LoginRequest,
     previousSessionToken?: string,
   ): Promise<{ me: MeResponse; token: string; expiresAt: Date }> {
-    const user = await this.users.findByEmail(input.email);
+    let user = await this.users.findByEmail(input.email);
     const valid = await this.passwords.verify(user?.passwordHash, input.password);
     if (!user || !valid) throw problems.invalidCredentials();
+    // With verification off, accounts made while it was required are let in too.
+    if (!user.emailVerified && !this.config.emailVerificationRequired) {
+      user = await this.users.update(user.id, { emailVerified: true });
+    }
 
     // Every login gets a fresh session; a session this browser already had is ended.
     if (previousSessionToken) await this.sessions.revokeToken(previousSessionToken);

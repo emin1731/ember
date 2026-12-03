@@ -13,6 +13,12 @@ export const envSchema = z.object({
   MAIL_USERNAME: z.string().default(''),
   MAIL_PASSWORD: z.string().default(''),
   MAIL_FROM: z.string().min(1),
+  /**
+   * `required`: new accounts confirm their email before using the app (spec §3.1).
+   * `off`: any valid email is enough; accounts are verified on registration (and on login, for
+   * accounts made while it was required). Off until an email provider is set up.
+   */
+  EMAIL_VERIFICATION: z.enum(['required', 'off']).default('off'),
   /** Scales every rate limit; only raised for end-to-end test runs. */
   RATE_LIMIT_MULTIPLIER: z.coerce.number().positive().default(1),
 });

@@ -7,4 +7,6 @@ export const testEnv = {
   MAIL_HOST: 'localhost',
   MAIL_PORT: '1025',
   MAIL_FROM: 'Ember <no-reply@ember.test>',
+  // The auth tests cover the full flow; `email-verification-off.int.test.ts` covers `off`.
+  EMAIL_VERIFICATION: 'required',
 };

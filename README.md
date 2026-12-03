@@ -32,7 +32,7 @@ docker compose -f docker-compose.yml -f docker-compose.e2e.yml down
 The e2e overlay adds Mailpit and raises rate limits. To run the tests against `pnpm dev` instead:
 
 ```bash
-RATE_LIMIT_MULTIPLIER=20 pnpm dev
+EMAIL_VERIFICATION=required RATE_LIMIT_MULTIPLIER=20 pnpm dev
 E2E_BASE_URL=http://localhost:3000 E2E_MAILPIT_URL=http://localhost:8025 pnpm test:e2e
 ```
 
@@ -134,7 +134,8 @@ Open the site, register, and confirm the email (step 4).
    docker compose exec api node dist/mail/send-test-email.js you@gmail.com
    ```
 
-   It must land in the **inbox**, not spam. In Gmail, *Show original* must say `PASS` for SPF, DKIM and DMARC. Then register on the site and check that the verification email arrives the same way.
+   It must land in the **inbox**, not spam. In Gmail, *Show original* must say `PASS` for SPF, DKIM and DMARC.
+5. Email verification is **off** until you turn it on: any valid email can register. Once the test email arrives, set `EMAIL_VERIFICATION=required` in `.env`, run `docker compose up --detach --wait`, register on the site, and check that the confirmation email arrives the same way.
 
 ### 5. Backups
 
@@ -204,6 +205,7 @@ Run these once the site is live, and again after big changes:
 - [ ] A header scanner (e.g. [securityheaders.com](https://securityheaders.com)) gives no warnings for the domain.
 - [ ] In the browser, after logging in: the session cookie is `__Host-ember_session`, *Secure*, *HttpOnly*, *SameSite=Lax* (DevTools → Application → Cookies).
 - [ ] `.env` has no `RATE_LIMIT_MULTIPLIER` (it is only for test stacks).
+- [ ] `EMAIL_VERIFICATION` is what you intend: `required` once email delivery works (step 4), `off` until then.
 - [ ] A real verification email landed in the inbox, with SPF, DKIM and DMARC passing (step 4).
 - [ ] A backup ran, reached the remote, and a restore test passed on the server (step 5); its date is in the table there.
 - [ ] The uptime monitor is green, and the backup heartbeat (if used) has received a ping (step 6).

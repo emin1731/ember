@@ -12,6 +12,8 @@ export async function createVerifiedUser(request: APIRequestContext, label: stri
     data: { email, password: PASSWORD, displayName: 'Ann', timezone: 'UTC' },
   });
   expect(registered.status()).toBe(202);
+  // Without email verification the account is ready at once.
+  if (!(await registered.json()).verificationRequired) return { email, password: PASSWORD };
   const link = await linkFromEmail(request, email, 'Confirm your email', '/verify-email');
   const token = new URL(link, 'http://x').searchParams.get('token');
   const verified = await request.post('/api/auth/verify-email', { headers: CSRF, data: { token } });

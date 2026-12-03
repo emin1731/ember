@@ -46,6 +46,13 @@ export const registerRequestSchema = z.strictObject({
 });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 
+/**
+ * `POST /api/auth/register` (always `202`, whether or not the email is taken). Without email
+ * verification the new account can log in right away.
+ */
+export const registerResponseSchema = z.object({ verificationRequired: z.boolean() });
+export type RegisterResponse = z.infer<typeof registerResponseSchema>;
+
 export const loginRequestSchema = z.strictObject({
   email: emailSchema,
   password: currentPasswordSchema,

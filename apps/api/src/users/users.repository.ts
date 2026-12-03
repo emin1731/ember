@@ -6,7 +6,7 @@ import { users } from '../db/schema.js';
 export type UserRow = typeof users.$inferSelect;
 export type NewUser = Pick<
   typeof users.$inferInsert,
-  'email' | 'passwordHash' | 'displayName' | 'timezone'
+  'email' | 'passwordHash' | 'displayName' | 'timezone' | 'emailVerified'
 >;
 export type UserPatch = Partial<
   Pick<UserRow, 'email' | 'passwordHash' | 'displayName' | 'timezone' | 'emailVerified'>

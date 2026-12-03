@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
-import type { MeResponse } from '@ember/shared';
+import type { MeResponse, RegisterResponse } from '@ember/shared';
 import type { Request, Response } from 'express';
 import { AllowUnverified, Public } from '../common/decorators.js';
 import { LIMIT_RULES, RateLimit } from '../rate-limit/rate-limit.js';
@@ -28,8 +28,8 @@ export class AuthController {
   @Public()
   @HttpCode(202)
   @RateLimit(...LIMIT_RULES.register)
-  async register(@Body() body: RegisterDto): Promise<void> {
-    await this.auth.register(body);
+  register(@Body() body: RegisterDto): Promise<RegisterResponse> {
+    return this.auth.register(body);
   }
 
   @Post('verify-email')

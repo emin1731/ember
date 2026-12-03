@@ -40,7 +40,7 @@ describe('POST /api/auth/register', () => {
     const res = await api(app)
       .post('/auth/register', registration(' Ann@Example.com '))
       .expect(202);
-    expect(res.body).toEqual({});
+    expect(res.body).toEqual({ verificationRequired: true });
     expect(res.headers['set-cookie']).toBeUndefined(); // registration does not log in
 
     const { rows } = await pool.query(

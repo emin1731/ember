@@ -102,6 +102,7 @@ Only Caddy is exposed to the internet; the web app, API and database talk over t
 - **Registration never reveals whether an email is taken.** The response is always "Check your email". For a new email, an unverified account is created and a verification link is sent. For an existing email, no account is created and the address receives a "You already have an account" email with login and password-reset links. Registration does not log the user in.
 - **Email verification.** The link is valid for 24 hours and works once; requesting a new link invalidates the previous one. Unverified users can log in, but only see a "Verify your email" screen (resend link, log out, delete account); every other API call returns `403`. Resending is rate limited.
 - **Unverified accounts** are deleted automatically 7 days after registration.
+- **Verification can be switched off** with `EMAIL_VERIFICATION=off` (the default until an email provider is set up). Then any valid email is enough: the account is created verified, no confirmation email is sent, and the web app logs the user in right after registering. Registration still answers the same way for a taken email (the existing account keeps its password, so the automatic login fails and the page points to login). Accounts made while verification was required are marked verified when they log in. `EMAIL_VERIFICATION=required` restores the flow above.
 - **Login** with email and password. Every login creates a new session (any previous session cookie in that browser is replaced). The browser gets an HttpOnly, Secure, SameSite=Lax cookie with a 30-day lifetime; the session expires after 30 days without activity and is extended on use (at most once per day).
 - **Logout** ends the current session. **Log out everywhere** ends all of the user's sessions.
 - **Password reset.** "Forgot password" sends a link valid for 1 hour. The response is always the same whether or not the email exists. Resetting ends all sessions and also marks the email as verified (the user proved they own it).
@@ -477,7 +478,7 @@ All endpoints live under `/api` (the NestJS global prefix), exchange JSON, and r
 
 | Method | Path | Body / params | Notes |
 | --- | --- | --- | --- |
-| POST | `/register` | `email, password, displayName, timezone` | Public, rate limited. Always `202`; sends a verification or "account exists" email |
+| POST | `/register` | `email, password, displayName, timezone` | Public, rate limited. Always `202 { verificationRequired }`; sends a verification (only when required) or "account exists" email |
 | POST | `/verify-email` | `token` | Public. `204`; marks email verified |
 | POST | `/resend-verification` | — | Session (unverified allowed), rate limited. `204` |
 | POST | `/login` | `email, password` | Public, rate limited. `200` with the current user; sets session cookie |
@@ -1032,6 +1033,7 @@ The Content-Security-Policy is not set here: the Next.js proxy sets it for pages
 | `BACKUP_REMOTE` | `ember-crypt:backups` | rclone remote (a `crypt` remote over S3-compatible storage) |
 | `BACKUP_PING_URL` | `https://hc-ping.com/…` | Optional. Pinged after each successful backup (heartbeat monitoring) |
 | `PRIVACY_CONTACT_EMAIL` | `privacy@example.com` | Optional. Shown on `/privacy` for questions and requests (web container, read per request) |
+| `EMAIL_VERIFICATION` | `off` / `required` | `off` (default): any valid email can register and log in. `required`: new accounts confirm their email first (section 3.1) |
 
 After setting the `MAIL_*` values, check delivery with `docker compose exec api node dist/mail/send-test-email.js you@example.com`: it sends one plain email with the configured sender, and must land in the inbox with SPF, DKIM and DMARC passing.
 
@@ -1186,4 +1188,5 @@ Decisions taken in revision 2, with the reason for each, so they can be revisite
 | Units | No `g`↔`ml` conversion for foods | Avoids storing densities; recipes treat 1 ml as 1 g only for the automatic cooked weight |
 | Versions | Node 26, NestJS 12, Next.js 16, Tailwind v4, PostgreSQL 18, TypeScript 6.0 | Current supported releases at project start (Dec 2026); Node 26 is the Active LTS. TypeScript stays on 6.0 until typescript-eslint and the Nest CLI support TypeScript 7 |
 | Module format | ESM everywhere (API, web, shared) | NestJS 12 is ESM-only; one format avoids dual builds |
+| Email verification | Switchable with `EMAIL_VERIFICATION`, `off` by default for now | Lets the app run before an email provider is set up; turn it on (`required`) once email delivery works |
 | Rate limiting | Own `RateLimitGuard` instead of `@nestjs/throttler` | §9 needs several limits per endpoint keyed on different things (IP, IP + email, email, user). With throttler, every named limit applies to every route unless skipped; per-endpoint rules are clearer |

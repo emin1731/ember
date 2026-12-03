@@ -1,14 +1,23 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isValidTimeZone, LIMITS, registerRequestSchema } from '@ember/shared';
-import { useMutation } from '@tanstack/react-query';
+import {
+  isValidTimeZone,
+  LIMITS,
+  registerRequestSchema,
+  type MeResponse,
+  type RegisterRequest,
+} from '@ember/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
+import { TextLink } from '@/components/ui/text-link';
 import { authApi } from '@/lib/api/auth';
+import { meQuery } from '@/lib/api/queries';
 import { applyApiError } from '@/lib/forms';
 
 const formSchema = registerRequestSchema.omit({ timezone: true });
@@ -19,27 +28,67 @@ function browserTimeZone(): string {
   return tz && isValidTimeZone(tz) ? tz : 'UTC';
 }
 
+type Outcome =
+  | { kind: 'check-email'; email: string }
+  | { kind: 'logged-in'; me: MeResponse }
+  | { kind: 'login-failed' };
+
 export function RegisterForm() {
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: { email: '', password: '', displayName: '' },
   });
   const { errors } = form.formState;
 
+  /**
+   * Without email verification the new account can be used at once, so the user is logged in
+   * with the details they just entered. If that fails (the email already had an account with
+   * another password), they are pointed to login, which reveals nothing registration doesn't.
+   */
   const register = useMutation({
-    mutationFn: authApi.register,
-    onSuccess: (_data, variables) => setSentTo(variables.email),
+    mutationFn: async (request: RegisterRequest): Promise<Outcome> => {
+      const { verificationRequired } = await authApi.register(request);
+      if (verificationRequired) return { kind: 'check-email', email: request.email };
+      try {
+        const me = await authApi.login({ email: request.email, password: request.password });
+        return { kind: 'logged-in', me };
+      } catch {
+        return { kind: 'login-failed' };
+      }
+    },
+    onSuccess: (result) => {
+      if (result.kind === 'logged-in') {
+        queryClient.setQueryData(meQuery.queryKey, result.me);
+        router.replace('/');
+      } else {
+        setOutcome(result);
+      }
+    },
     onError: (error) => applyApiError(error, form.setError, ['email', 'password', 'displayName']),
   });
 
-  if (sentTo) {
+  if (outcome?.kind === 'login-failed') {
+    return (
+      <Alert tone="info">
+        <p>
+          We couldn’t log you in. If you already have an account with this email,{' '}
+          <TextLink href="/login">log in</TextLink> or{' '}
+          <TextLink href="/forgot-password">reset your password</TextLink>.
+        </p>
+      </Alert>
+    );
+  }
+
+  if (outcome?.kind === 'check-email') {
     return (
       <Alert tone="success">
         <p className="font-medium">Check your email</p>
         <p className="mt-1">
-          We sent a link to <strong>{sentTo}</strong>. Open it to confirm your address, then log in.
-          The link expires in 24 hours.
+          We sent a link to <strong>{outcome.email}</strong>. Open it to confirm your address, then
+          log in. The link expires in 24 hours.
         </p>
       </Alert>
     );

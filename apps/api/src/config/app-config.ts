@@ -14,4 +14,8 @@ export class AppConfig {
   get isProduction(): boolean {
     return this.get('NODE_ENV') === 'production';
   }
+
+  get emailVerificationRequired(): boolean {
+    return this.get('EMAIL_VERIFICATION') === 'required';
+  }
 }

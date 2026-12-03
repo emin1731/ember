@@ -10,6 +10,8 @@ services:
       MAIL_USERNAME: ''
       MAIL_PASSWORD: ''
       RATE_LIMIT_MULTIPLIER: 50
+      # The tests cover the full confirm-your-email flow.
+      EMAIL_VERIFICATION: required
     depends_on:
       mailpit:
         condition: service_started
