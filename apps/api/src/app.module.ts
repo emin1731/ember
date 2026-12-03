@@ -20,6 +20,7 @@ import { JobsModule } from './jobs/jobs.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
+import { StatsModule } from './stats/stats.module.js';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     FoodsModule,
     EntriesModule,
     GoalsModule,
+    StatsModule,
     JobsModule,
   ],
   providers: [

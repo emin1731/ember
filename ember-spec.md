@@ -617,7 +617,7 @@ Response shape:
 }
 ```
 
-`days` contains every date in the range. `averages` is `null` when no day is logged; `averageGoal` is `null` when no logged day has a goal. `daysWithGoal` counts logged days with a goal; `daysWithinGoal` is out of `daysWithGoal`. The API always returns days; the frontend groups the 3-month view into weeks with the shared `weekBuckets` helper.
+`days` contains every date in the range. Averages are rounded to 1 decimal. `from` after `to`, more than 366 days, or a date outside the allowed range (section 4.1) gives `400`. `averages` is `null` when no day is logged; `averageGoal` is `null` when no logged day has a goal. `daysWithGoal` counts logged days with a goal; `daysWithinGoal` is out of `daysWithGoal`. The API always returns days; the frontend groups the 3-month view into weeks with the shared `weekBuckets` helper.
 
 `StatsService` uses one SQL query: `generate_series(from, to)` for the dates, a `LEFT JOIN` on per-day sums of `food_entries`, and a `LATERAL` subquery for each day's goal.
 
