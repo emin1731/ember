@@ -360,7 +360,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 **Done when:** the app is live on HTTPS, a backup restore has been tested, and the full E2E flow passes on desktop and mobile viewports.
 
-- [ ] **M8.1 Finalize images and compose** · S · §11
+- [x] **M8.1 Finalize images and compose** · S · §11
   - Review the M1.8 Dockerfiles and compose file: memory limits, healthchecks, log rotation, `start_period`.
 
 - [ ] **M8.2 VPS setup** · M · §11

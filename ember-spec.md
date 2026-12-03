@@ -965,7 +965,7 @@ ember/
 
 ## 11. Deployment (Contabo VPS)
 
-Four containers run with Docker Compose: Caddy (public), web, API and Postgres (internal only). Expect roughly 1 GB of RAM in total, comfortably within any Contabo VPS plan.
+Four containers run with Docker Compose: Caddy (public), web, API and Postgres (internal only). Typical use is well under 1 GB of RAM; the memory limits add up to about 2 GB, comfortably within any Contabo VPS plan.
 
 **Server setup (one time)**
 
@@ -975,91 +975,19 @@ Four containers run with Docker Compose: Caddy (public), web, API and Postgres (
 4. Point the domain's A record (and AAAA if using IPv6) to the VPS IP.
 5. Clone the repository to `/opt/ember`, copy `.env.example` to `.env`, fill in secrets.
 
-**docker-compose.yml**
+**docker-compose.yml** (in the repository root; the source of truth)
 
-```yaml
-x-logging: &logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
+| Service | Image | Exposed | Memory | Healthcheck | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `caddy` | `caddy:2` | 80, 443 (TCP and UDP for HTTP/3) | 256 MB | — | Starts after web and API are healthy; certificates in the `caddy_data` volume |
+| `web` | built from `apps/web/Dockerfile` | internal :3000 | 384 MB | `GET /login` every 30 s | `PRIVACY_CONTACT_EMAIL` |
+| `api` | built from `apps/api/Dockerfile` | internal :8080 | 512 MB (`--max-old-space-size=384`) | `GET /api/health` every 30 s, 60 s start period (migrations) | Starts after the database is healthy |
+| `db` | `postgres:18` | internal only | 1 GB, `shm_size` 256 MB | `pg_isready` every 10 s, 30 s start period | Data in the `pgdata` volume at `/var/lib/postgresql` |
 
-services:
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports: ["80:80", "443:443", "443:443/udp"]
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    environment:
-      DOMAIN: ${DOMAIN}
-    depends_on:
-      web:
-        condition: service_started
-      api:
-        condition: service_healthy
-    logging: *logging
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
-    mem_limit: 384m
-    logging: *logging
-
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      PORT: 8080
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      APP_BASE_URL: https://${DOMAIN}
-      MAIL_HOST: ${MAIL_HOST}
-      MAIL_PORT: ${MAIL_PORT}
-      MAIL_USERNAME: ${MAIL_USERNAME}
-      MAIL_PASSWORD: ${MAIL_PASSWORD}
-      MAIL_FROM: ${MAIL_FROM}
-      NODE_OPTIONS: --max-old-space-size=384
-    mem_limit: 512m
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health || exit 1"]
-      interval: 10s
-      retries: 6
-      start_period: 20s
-    depends_on:
-      db:
-        condition: service_healthy
-    logging: *logging
-
-  db:
-    image: postgres:18
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - pgdata:/var/lib/postgresql   # Postgres 18 images keep data in a versioned subdirectory
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
-      retries: 5
-    logging: *logging
-
-volumes:
-  pgdata:
-  caddy_data:
-  caddy_config:
-```
+- Every service: `restart: unless-stopped` and `json-file` logs rotated at `max-size: 10m`, `max-file: 3`.
+- Caddy, web and API run with `no-new-privileges`; web and API run as the non-root `node` user.
+- Healthchecks use `start_interval: 2s` (Docker Engine 25 or newer), so a fresh start is healthy within seconds.
+- `docker-compose.e2e.yml` is an overlay for tests of this stack: it adds Mailpit and raises rate limits.
 
 **Caddyfile**
 
