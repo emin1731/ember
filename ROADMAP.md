@@ -379,6 +379,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 - [ ] **M8.5 Monitoring** · S · §11
   - Uptime monitor on `/api/health`; confirm log rotation works.
+  - Repo part done: monitoring steps in the README runbook (keyword monitor on `/api/health`, backup heartbeat, log and disk checks); rotation settings (10 MB × 3) confirmed on every container with `docker inspect`. **Waiting:** the uptime monitor, and the log-file check on the server.
 
 - [ ] **M8.6 Full end-to-end in CI** · M · §12
   - Playwright on `main` against the production compose stack with Mailpit: register → verify → goals → food → log 2 eggs → totals → undo → stats, on desktop and mobile viewports, failing on CSP violations.

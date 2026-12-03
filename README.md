@@ -183,6 +183,19 @@ docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB
 docker compose up --detach --wait
 ```
 
+### 6. Monitoring
+
+- **Uptime:** in UptimeRobot (or similar), add an HTTP(S) *keyword* monitor for `https://ember.example.com/api/health`, keyword `ok`, every 5 minutes, alerting your email. The endpoint answers `200 {"status":"ok"}` only when the API is up and the database answers (`503` otherwise), and it goes through Caddy, so it also catches certificate and proxy problems.
+- **Backups:** the optional `BACKUP_PING_URL` heartbeat (step 5) alerts when a nightly backup does not arrive.
+- **Logs:** `docker compose logs --tail 100 api` (or `web`, `caddy`, `db`). Every container's log is rotated at 10 MB × 3 files. To confirm on the server:
+
+  ```bash
+  docker inspect --format '{{.Name}} {{.HostConfig.LogConfig.Config}}' $(docker compose ps -q)
+  sudo sh -c 'ls -lh /var/lib/docker/containers/*/*-json.log*'   # no file above 10 MB, at most 3 per container
+  ```
+
+- **Disk:** `df -h /` now and then; old images are the usual cause of growth (`docker image prune --force` after updates). Backups take 14 days × the dump size in `/opt/backups`.
+
 ### Updating
 
 ```bash
