@@ -1029,6 +1029,8 @@ The Content-Security-Policy is not set here: the Next.js proxy sets it for pages
 | `BACKUP_REMOTE` | `ember-crypt:backups` | rclone remote (a `crypt` remote over S3-compatible storage) |
 | `PRIVACY_CONTACT_EMAIL` | `privacy@example.com` | Optional. Shown on `/privacy` for questions and requests (web container, read per request) |
 
+After setting the `MAIL_*` values, check delivery with `docker compose exec api node dist/mail/send-test-email.js you@example.com`: it sends one plain email with the configured sender, and must land in the inbox with SPF, DKIM and DMARC passing.
+
 **Docker images**
 
 - **API:** multi-stage build on `node:26-alpine`.

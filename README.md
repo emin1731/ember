@@ -114,6 +114,28 @@ curl -s https://ember.example.com/api/health       # {"status":"ok",…}
 
 Open the site, register, and confirm the email (step 4).
 
+### 4. Email (verification and password reset)
+
+1. Pick a transactional email provider with an **EU region** and a **data processing agreement** (for example Brevo, Mailjet, Scaleway TEM, Mailgun's EU region or Amazon SES in an EU region). Choose the EU region when you create the account, and accept the DPA.
+2. Add your domain as a sender domain in the provider. It gives you DNS records; add them at your DNS host:
+
+   | Record | Name | Value (example) | Purpose |
+   | --- | --- | --- | --- |
+   | `TXT` | `example.com` | `v=spf1 include:<provider's SPF host> ~all` | SPF: which servers may send for the domain. **One** SPF record per name: if one exists, add the `include:` to it |
+   | `CNAME` or `TXT` | as given, e.g. `xyz._domainkey.example.com` | as given | DKIM: signs each message |
+   | `CNAME` | as given, e.g. `bounce.example.com` | as given | Return path, if the provider has one (aligns SPF with your domain) |
+   | `TXT` | `_dmarc.example.com` | `v=DMARC1; p=none; rua=mailto:you@example.com` | DMARC: start with `p=none`, move to `p=quarantine` once reports look clean |
+
+   Check them with `dig +short TXT example.com`, `dig +short TXT _dmarc.example.com`, and wait until the provider shows the domain as verified.
+3. Fill in `MAIL_HOST`, `MAIL_PORT` (587 for STARTTLS, or 465), `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` (e.g. `Ember <no-reply@example.com>`, on the verified domain) in `.env`, then `docker compose up --detach --wait` to restart the API with them.
+4. Send a test email to an inbox you can read (a Gmail or Outlook address shows the authentication results):
+
+   ```bash
+   docker compose exec api node dist/mail/send-test-email.js you@gmail.com
+   ```
+
+   It must land in the **inbox**, not spam. In Gmail, *Show original* must say `PASS` for SPF, DKIM and DMARC. Then register on the site and check that the verification email arrives the same way.
+
 ### Updating
 
 ```bash

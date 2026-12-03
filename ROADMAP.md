@@ -370,6 +370,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 - [ ] **M8.3 Domain and email** · S · §11
   - DNS records; SMTP provider sender verification (SPF, DKIM, DMARC); send a real verification email and check it lands in the inbox.
+  - Repo part done: DNS and email steps in the README runbook, and `node dist/mail/send-test-email.js` in the API image (tested against Mailpit in dev and in the production container). **Waiting:** an SMTP provider, the DNS records, and the inbox check.
 
 - [ ] **M8.4 Backups** · M · §11
   - `deploy/backup.sh`, cron at 03:00, rclone `crypt` remote, 14-day retention locally and remotely.
