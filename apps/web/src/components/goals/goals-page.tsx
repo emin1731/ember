@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/toast';
 import { goalKeys, goalsApi } from '@/lib/api/goals';
 import { useMe } from '@/lib/api/queries';
+import { statsKeys } from '@/lib/api/stats';
 import { formatShortDate } from '@/lib/day-labels';
 import { errorMessage } from '@/lib/forms';
 import { goalFormDefaults } from '@/lib/goal-form';
@@ -56,6 +57,7 @@ export function GoalsPage() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: goalKeys.all }),
       queryClient.invalidateQueries({ queryKey: ['day'] }),
+      queryClient.invalidateQueries({ queryKey: statsKeys.all }),
     ]);
 
   const save = useMutation({

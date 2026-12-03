@@ -330,8 +330,8 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - One SQL query: `generate_series`, `LEFT JOIN` on daily sums, `LATERAL` goal per day; summary per §3.7 definitions (`daysWithGoal`, nullable `averages` / `averageGoal`); max 366 days.
   - Tests: averages ignore empty days; days without a goal are left out of within-goal; quick adds without macros count as 0 g.
 
-- [ ] **M7.2 Web: statistics page** · L · §3.7, §8.2
-  - `/stats`: Week / Month / 3 Months tabs, arrows by one period, `CaloriesBarChart` (bars + `stepAfter` goal line with gaps), weekly bars via `weekBuckets` for 3 months, summary ("18 of 21 days").
+- [x] **M7.2 Web: statistics page** · L · §3.7, §8.2
+  - `/stats`: Week / Month / 3 Months tabs, arrows by one period, `CaloriesBarChart` (bars + stepped goal line with gaps), weekly bars via `weekBuckets` for 3 months, summary ("18 of 21 days").
   - Tap a day bar → `/day/[date]`; tap a week bar → Week view ending on that week's last day.
 
 - [ ] **M7.3 Import format and preview** · L · §7 ∥ (needs only M3)

@@ -8,6 +8,7 @@ import { withEntry, withoutEntry } from '../day';
 import { errorMessage } from '../forms';
 import { ApiError } from './client';
 import { dayKey, entriesApi } from './entries';
+import { statsKeys } from './stats';
 
 export const UNDO_WINDOW_MS = 5_000;
 
@@ -61,7 +62,10 @@ export function useDeferredDelete() {
         settled = true;
         pending.delete(entry.id);
         entriesApi.remove(entry.id, { keepalive }).then(
-          () => void queryClient.invalidateQueries({ queryKey: key }),
+          () => {
+            void queryClient.invalidateQueries({ queryKey: key });
+            void queryClient.invalidateQueries({ queryKey: statsKeys.all });
+          },
           (error: unknown) => {
             // Already gone on the server: nothing to undo.
             if (error instanceof ApiError && error.type === PROBLEM_TYPES.notFound) return;

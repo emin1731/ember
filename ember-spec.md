@@ -752,7 +752,7 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 - `QuickEntryForm` — label, calories and optional macros; used for adding and editing quick entries.
 - `FoodForm`, `RecipeForm` — validated with the shared Zod schemas; calories-from-macros hint; recipe form shows automatic vs fixed cooked weight.
 - `ImportPreview` — three collapsible groups with counts, duplicate comparison, recipe warnings, strategy toggle.
-- `CaloriesBarChart` — Recharts `ComposedChart`: bars for calories, a `stepAfter` line for the goal; tap a bar to open that day or week.
+- `CaloriesBarChart` — Recharts `ComposedChart`: bars for calories (red and labelled when more than 10% over the goal), the goal as a stepped dashed line (a mark across each day's full slot on an overlaid axis, so equal goals join up, a change shows as a step, and days without a goal leave a gap); tap a bar to open that day or week. A "Show as a table" disclosure lists the same values with links, for keyboard and screen reader users.
 - `UndoToast` — shown after deleting an entry; owns the pending delete (see 8.3).
 - `VerifyPendingNotice` — resend link and log out, on `/verify-pending`.
 

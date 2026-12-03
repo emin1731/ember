@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/toast';
 import { errorMessage } from '../forms';
 import { dayKey, entriesApi } from './entries';
 import { foodKeys } from './foods';
+import { statsKeys } from './stats';
 
 /** Copies a meal or a day (spec §3.4) and reports how many entries were added. */
 export function useCopyEntries() {
@@ -16,6 +17,7 @@ export function useCopyEntries() {
     onSuccess: ({ items }, request) => {
       void queryClient.invalidateQueries({ queryKey: dayKey(request.toDate) });
       void queryClient.invalidateQueries({ queryKey: foodKeys.recent });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.all });
       toast.show({
         message:
           items.length === 0

@@ -18,6 +18,7 @@ import { nextPosition, replaceEntry, withEntry, withoutEntry } from '../day';
 import { errorMessage } from '../forms';
 import { dayKey, entriesApi } from './entries';
 import { foodKeys } from './foods';
+import { statsKeys } from './stats';
 
 let tempCounter = 0;
 const tempId = () => `temp-${Date.now()}-${++tempCounter}`;
@@ -115,6 +116,7 @@ function useOptimisticLog<V extends { request: { date: string; meal: EntryRespon
     onSettled: (_entry, _error, vars) => {
       void queryClient.invalidateQueries({ queryKey: dayKey(vars.request.date) });
       void queryClient.invalidateQueries({ queryKey: foodKeys.recent });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.all });
     },
   });
 }
