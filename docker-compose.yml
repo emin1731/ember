@@ -30,6 +30,7 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
     mem_limit: 384m
     logging: *logging
 

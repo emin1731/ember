@@ -1,5 +1,6 @@
 import { Flame } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { TextLink } from '@/components/ui/text-link';
 
 /** The centered single-card layout of the login, registration and email-link pages. */
 export function AuthCard({
@@ -24,6 +25,9 @@ export function AuthCard({
         {description && <div className="mt-2 text-ink-muted">{description}</div>}
         <div className="mt-6">{children}</div>
         {footer && <div className="mt-6 text-sm text-ink-muted">{footer}</div>}
+        <p className="mt-8 text-sm text-ink-muted">
+          <TextLink href="/privacy">Privacy</TextLink>: what Ember stores and how to delete it
+        </p>
       </div>
     </main>
   );

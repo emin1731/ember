@@ -871,6 +871,8 @@ Every user's data is isolated by scoping each database query to the session's us
   - **Who processes it:** the VPS host (Contabo, EU) and the transactional email provider.
   - **How long it is kept:** data is deleted immediately on account deletion, and backups age out after 14 days.
   - **How to export or delete it:** from Settings.
+  - **Contact:** the address in `PRIVACY_CONTACT_EMAIL`, when set (section 11).
+  - It also says what the server logs record (time, path, status, IP address, browser; no bodies, passwords or cookies) and that they are rotated by size.
 - Choose an SMTP provider that offers an EU region and a data processing agreement.
 - Off-site backups are encrypted (section 11).
 
@@ -1007,6 +1009,7 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
     mem_limit: 384m
     logging: *logging
 
@@ -1094,6 +1097,7 @@ The Content-Security-Policy is not set here: the Next.js proxy sets it for pages
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | provider credentials | SMTP auth |
 | `MAIL_FROM` | `Ember <no-reply@example.com>` | Sender address (domain must be verified with the provider) |
 | `BACKUP_REMOTE` | `ember-crypt:backups` | rclone remote (a `crypt` remote over S3-compatible storage) |
+| `PRIVACY_CONTACT_EMAIL` | `privacy@example.com` | Optional. Shown on `/privacy` for questions and requests (web container, read per request) |
 
 **Docker images**
 

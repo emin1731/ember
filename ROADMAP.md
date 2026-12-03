@@ -349,7 +349,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M7.6 Account export** · M · §7 ∥
   - `GET /account/export`: profile, all foods (archived too), recipes with ingredients, all entries, all goals. Settings button.
 
-- [ ] **M7.7 Privacy page** · S · §9 ∥
+- [x] **M7.7 Privacy page** · S · §9 ∥
   - `/privacy`: what is stored, processors, retention, export and deletion. Linked from register and settings.
 
 ---
