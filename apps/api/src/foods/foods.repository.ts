@@ -117,6 +117,15 @@ export class FoodsRepository {
       .limit(limit);
   }
 
+  /** Every food and recipe of the user, archived ones included, by name (account export). */
+  listAll(userId: string): Promise<FoodRow[]> {
+    return this.db
+      .select()
+      .from(foods)
+      .where(eq(foods.userId, userId))
+      .orderBy(sql`lower(${foods.name})`, foods.id);
+  }
+
   /** Active foods (not recipes), by name: what the food export contains. */
   listActiveFoods(userId: string): Promise<FoodRow[]> {
     return this.db

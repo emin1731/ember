@@ -9,5 +9,6 @@ import { EntriesService } from './entries.service.js';
   imports: [FoodsModule, GoalsModule],
   controllers: [EntriesController],
   providers: [EntriesService, EntriesRepository],
+  exports: [EntriesRepository],
 })
 export class EntriesModule {}

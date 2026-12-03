@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { DeleteAccountForm } from '@/components/auth/delete-account-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DownloadButton } from '@/components/ui/download-button';
 import { useMe } from '@/lib/api/queries';
 import { ChangeEmailForm } from './change-email-form';
 import { ChangePasswordForm } from './change-password-form';
@@ -30,6 +31,12 @@ export function SettingsPage() {
       </Card>
       <Card title="Sessions" description="Log out on this device, or on every device at once.">
         <SessionsSection />
+      </Card>
+      <Card
+        title="Your data"
+        description="Download everything Ember stores about you as a JSON file: your profile, foods, recipes, log and goals."
+      >
+        <DownloadButton path="/account/export">Export my data</DownloadButton>
       </Card>
       <Card title="Delete account" tone="danger">
         {showDelete ? (

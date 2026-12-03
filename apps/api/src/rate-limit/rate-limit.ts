@@ -62,5 +62,6 @@ export const LIMIT_RULES = {
   passwordConfirm: [rule('password-confirm:user', 10, 15 * MINUTE, per.user)],
   importPreview: [rule('import-preview:user', 30, HOUR, per.user)],
   importCommit: [rule('import:user', 10, HOUR, per.user)],
+  accountExport: [rule('account-export:user', 5, HOUR, per.user)],
   default: [rule('default', 300, MINUTE, per.userOrIp)],
 } satisfies Record<string, RateLimitRule[]>;

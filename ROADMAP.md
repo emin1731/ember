@@ -346,7 +346,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [x] **M7.5 Web: import and export** · M · §8.1
   - `/foods/import`: upload or paste, `ImportPreview` (three collapsible groups with counts), strategy toggle, confirm, result counts. Export button on `/foods`.
 
-- [ ] **M7.6 Account export** · M · §7 ∥
+- [x] **M7.6 Account export** · M · §7 ∥
   - `GET /account/export`: profile, all foods (archived too), recipes with ingredients, all entries, all goals. Settings button.
 
 - [ ] **M7.7 Privacy page** · S · §9 ∥

@@ -24,6 +24,20 @@ export class EntriesRepository {
     return row;
   }
 
+  /** Every entry of the user, by date, meal (in day order) and position (account export). */
+  listAll(userId: string): Promise<EntryRow[]> {
+    return this.db
+      .select()
+      .from(foodEntries)
+      .where(eq(foodEntries.userId, userId))
+      .orderBy(
+        foodEntries.logDate,
+        sql`array_position(ARRAY['BREAKFAST', 'LUNCH', 'DINNER', 'SNACKS']::varchar[], ${foodEntries.meal})`,
+        foodEntries.position,
+        foodEntries.id,
+      );
+  }
+
   /** A day's entries in display order (by position within each meal). */
   listForDay(
     userId: string,

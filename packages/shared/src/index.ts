@@ -12,3 +12,4 @@ export * from './schemas/goals.js';
 export * from './schemas/recipes.js';
 export * from './schemas/stats.js';
 export * from './schemas/import.js';
+export * from './schemas/account-export.js';

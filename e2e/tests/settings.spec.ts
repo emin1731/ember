@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from './fixtures';
 import { linkFromEmail, uniqueEmail } from './mailpit';
 import { createVerifiedUser, logInAs, PASSWORD } from './users';
@@ -99,4 +100,26 @@ test('delete the account', async ({ page, request }) => {
   await expect(
     page.getByRole('alert').filter({ hasText: 'Invalid email or password' }),
   ).toBeVisible();
+});
+
+test('export my data from settings', async ({ page }, testInfo) => {
+  const { email } = await createVerifiedUser(page.request, 'export');
+  await logInAs(page, email);
+  const food = await page.request.post('/api/foods', {
+    headers: { 'X-Requested-With': 'ember' },
+    data: { kind: 'FOOD', name: 'Skyr', baseUnit: 'g', protein100: 11, carbs100: 4, fat100: 0.2 },
+  });
+  expect(food.status()).toBe(201);
+
+  await page.goto('/settings');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export my data' }).click();
+  const download = await downloading;
+  const today = new Date().toISOString().slice(0, 10);
+  expect(download.suggestedFilename()).toBe(`ember-account-${today}.json`);
+  const path = testInfo.outputPath(download.suggestedFilename());
+  await download.saveAs(path);
+  const data = JSON.parse(await readFile(path, 'utf8'));
+  expect(data).toMatchObject({ format: 'ember-account', version: 1, profile: { email } });
+  expect(data.foods.map((f: { name: string }) => f.name)).toEqual(['Skyr']);
 });

@@ -124,7 +124,7 @@ describe('toExportedFood', () => {
       const parsed = parseImportItem(item);
       if (!parsed.success) throw new Error('expected a valid item');
       const exported = toExportedFood(parsed.food);
-      expect(exported).toEqual({ defaultUnit: item.defaultUnit ?? 'g', ...item });
+      expect(exported).toEqual({ defaultUnit: 'g', ...item });
       expect(parseImportItem(exported)).toEqual(parsed);
     }
   });
