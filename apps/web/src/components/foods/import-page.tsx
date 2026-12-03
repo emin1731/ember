@@ -163,7 +163,7 @@ export function ImportPage() {
               type="file"
               accept=".json,application/json"
               onChange={(event) => void onFile(event.target.files?.[0])}
-              className="text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-line file:bg-surface file:px-4 file:text-sm file:font-medium hover:file:bg-surface-muted"
+              className="text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-surface file:shadow-raised file:px-4 file:text-sm file:font-medium hover:file:bg-surface-muted"
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -177,7 +177,7 @@ export function ImportPage() {
               value={fileName ? '' : text}
               placeholder={fileName ? `Using ${fileName}` : '{ "version": 1, "foods": [ … ] }'}
               onChange={(event) => changeText(event.target.value, null)}
-              className="rounded-lg border border-line bg-surface p-3 font-mono text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+              className="rounded-2xl border border-line bg-surface p-4 font-mono text-sm shadow-raised outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10"
             />
           </div>
           {localError && <Alert tone="error">{localError}</Alert>}
@@ -239,7 +239,9 @@ function Shell({ children }: { children: ReactNode }) {
         <ArrowLeft aria-hidden className="size-4" />
         Foods
       </Link>
-      <h1 className="text-xl font-semibold">Import foods</h1>
+      <h1 className="font-display text-5xl uppercase leading-[0.9] tracking-wide sm:text-6xl">
+        Import foods
+      </h1>
       {children}
     </main>
   );

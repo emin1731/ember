@@ -60,3 +60,9 @@ body {
 html:has(dialog[open]:modal) {
   overflow: hidden;
 }
+
+/* The browser's clear button in search fields, in ink instead of the platform's blue. */
+input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(0.3);
+  cursor: pointer;
+}

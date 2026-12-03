@@ -38,7 +38,7 @@ test('import with a preview, export, and import the export into a new account', 
 
   // Paste a file: one new food, one duplicate (different case), one invalid item.
   await page.goto('/foods');
-  await page.getByRole('link', { name: 'Import' }).click();
+  await page.getByRole('link', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Import foods' })).toBeVisible();
   await page.getByLabel('Or paste JSON').fill(JSON.stringify(FILE, null, 2));
   await page.getByRole('button', { name: 'Preview' }).click();
@@ -63,7 +63,7 @@ test('import with a preview, export, and import the export into a new account', 
 
   // Export the library.
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe(`ember-foods-${today()}.json`);
   const path = testInfo.outputPath(download.suggestedFilename());

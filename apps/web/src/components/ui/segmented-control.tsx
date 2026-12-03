@@ -18,7 +18,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const name = useId();
   return (
-    <fieldset className="inline-flex rounded-full bg-surface p-1 shadow-raised">
+    <fieldset className="inline-flex w-fit max-w-full self-start overflow-x-auto rounded-full bg-surface p-1 shadow-raised">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label

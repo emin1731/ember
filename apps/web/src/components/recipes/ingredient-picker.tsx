@@ -31,7 +31,7 @@ export function IngredientPicker({ onPick }: { onPick: (food: FoodResponse) => v
         onChange={(event) => setSearch(event.target.value)}
       />
       {q !== '' && results.isSuccess && (
-        <ul className="divide-y divide-line rounded-lg border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface shadow-raised">
           {items.length === 0 ? (
             <li className="px-3 py-2 text-sm text-ink-muted">No food matches “{q}”.</li>
           ) : (

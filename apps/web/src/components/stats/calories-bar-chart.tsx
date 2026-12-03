@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bar,
-  CartesianGrid,
   Cell,
   ComposedChart,
   ResponsiveContainer,
+  LabelList,
   Tooltip,
   XAxis,
   YAxis,
@@ -17,7 +17,8 @@ import {
 import { formatKcal } from '@/lib/format';
 import { niceTicks, pointLabel, pointTitle, type ChartPoint, type Period } from '@/lib/stats';
 
-type Datum = ChartPoint & { label: string };
+/** A chart point with its axis label and the height of its white background track. */
+type Datum = ChartPoint & { label: string; track: number };
 
 function status(point: ChartPoint): string {
   if (point.calories === null) return 'Not logged';
@@ -53,36 +54,66 @@ function ChartTooltip({ active, payload }: Partial<TooltipContentProps<number, s
   const point = payload?.[0]?.payload as Datum | undefined;
   if (!active || !point) return null;
   return (
-    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-sm shadow-sm">
+    <div className="rounded-2xl bg-night px-3.5 py-2.5 text-sm text-white shadow-raised">
       <p className="font-medium">{pointTitle(point)}</p>
       <p>{point.calories === null ? 'Not logged' : `${formatKcal(point.calories)} kcal`}</p>
-      {point.goal !== null && <p className="text-ink-muted">Goal {formatKcal(point.goal)} kcal</p>}
-      {point.over && <p className="font-medium text-danger">Over goal</p>}
+      {point.goal !== null && (
+        <p className="text-night-muted">Goal {formatKcal(point.goal)} kcal</p>
+      )}
+      {point.over && <p className="font-medium">Over goal</p>}
     </div>
   );
 }
 
 /**
- * Daily (or weekly) calories as bars with the goal as a stepped line (spec §3.7). Bars more than
- * 10% over the goal are red and labelled. Tapping a bar opens that day, or the Week view of that
+ * Daily (or weekly) calories as orange bars in white capsule tracks, with the goal as a stepped
+ * dashed line (spec §3.7). Bars more than 10% over the goal are black and labelled. Tapping a bar opens that day, or the Week view of that
  * week. The same data is available as a table for keyboard and screen reader users.
  */
 export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; period: Period }) {
   const router = useRouter();
-  const data: Datum[] = points.map((point) => ({ ...point, label: pointLabel(point, period) }));
   const unit = period === '3m' ? 'Week' : 'Day';
-  const ticks = niceTicks(Math.max(0, ...data.map((p) => Math.max(p.calories ?? 0, p.goal ?? 0))));
+  const ticks = niceTicks(
+    Math.max(0, ...points.map((p) => Math.max(p.calories ?? 0, p.goal ?? 0))),
+  );
+  const top = ticks[ticks.length - 1]!;
+  const data: Datum[] = points.map((point) => ({
+    ...point,
+    label: pointLabel(point, period),
+    track: top,
+  }));
 
   return (
-    <div>
-      <div className="h-64" data-testid="calories-chart">
+    <section
+      aria-labelledby="calories-chart-title"
+      className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-6"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="calories-chart-title" className="text-base font-semibold tracking-tight">
+          Calories
+        </h2>
+        <ul className="flex items-center gap-4 text-xs text-ink-muted">
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2.5 rounded-full bg-accent" />
+            Calories
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2.5 rounded-full bg-ink" />
+            Over goal
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="w-4 border-t-2 border-dashed border-ink" />
+            Goal
+          </li>
+        </ul>
+      </div>
+      <div className="h-72" data-testid="calories-chart">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
             barCategoryGap={CATEGORY_GAP}
-            margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+            margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
           >
-            <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis
               dataKey="label"
               tickLine={false}
@@ -91,23 +122,35 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
               minTickGap={12}
               fontSize={12}
             />
-            {/* A second, hidden axis puts the goal marks over the calorie bars, not beside them. */}
+            {/* Hidden axes put the tracks behind, and the goal marks over, the calorie bars. */}
+            <XAxis xAxisId="track" dataKey="label" hide />
             <XAxis xAxisId="goal" dataKey="label" hide />
             <YAxis
               width={48}
               ticks={ticks}
-              domain={[0, ticks[ticks.length - 1]!]}
+              domain={[0, top]}
               tickFormatter={(value: number) => formatKcal(value)}
               tickLine={false}
               axisLine={false}
               fontSize={12}
             />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--color-surface-muted)' }} />
+            <Tooltip content={<ChartTooltip />} cursor={false} />
+            {/* A white capsule behind every bar, also on days with nothing logged. */}
+            <Bar
+              xAxisId="track"
+              dataKey="track"
+              name="Track"
+              fill="var(--color-surface)"
+              radius={14}
+              activeBar={false}
+              isAnimationActive={false}
+              className="pointer-events-none"
+            />
             <Bar
               dataKey="calories"
               name="Calories"
               className="calories-bar"
-              radius={[4, 4, 0, 0]}
+              radius={12}
               cursor="pointer"
               isAnimationActive={false}
               onClick={(_, index) => {
@@ -118,9 +161,21 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
               {data.map((point) => (
                 <Cell
                   key={point.key}
-                  fill={point.over ? 'var(--color-danger)' : 'var(--color-accent)'}
+                  fill={point.over ? 'var(--color-ink)' : 'var(--color-accent)'}
                 />
               ))}
+              {/* Values over the bars when there are few enough to read. */}
+              {data.length <= 7 && (
+                <LabelList
+                  dataKey="calories"
+                  position="top"
+                  offset={8}
+                  fontSize={12}
+                  fontWeight={600}
+                  fill="var(--color-ink)"
+                  formatter={(value) => (typeof value === 'number' ? formatKcal(value) : '')}
+                />
+              )}
             </Bar>
             <Bar
               xAxisId="goal"
@@ -174,6 +229,6 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
           </tbody>
         </table>
       </details>
-    </div>
+    </section>
   );
 }

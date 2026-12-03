@@ -23,14 +23,24 @@ function GoalValues({ goal }: { goal: GoalResponse }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {[
-        ['Calories', `${fmt(goal.calories)} kcal`],
-        ['Protein', `${goal.protein} g`],
-        ['Carbs', `${goal.carbs} g`],
-        ['Fat', `${goal.fat} g`],
-      ].map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-sm text-ink-muted">{label}</dt>
-          <dd className="text-lg font-semibold">{value}</dd>
+        { label: 'Calories', value: `${fmt(goal.calories)} kcal`, dot: null },
+        { label: 'Protein', value: `${goal.protein} g`, dot: 'bg-protein' },
+        { label: 'Carbs', value: `${goal.carbs} g`, dot: 'bg-carbs' },
+        { label: 'Fat', value: `${goal.fat} g`, dot: 'bg-fat' },
+      ].map(({ label, value, dot }) => (
+        <div
+          key={label}
+          className={`rounded-[var(--radius-tile)] p-4 ${dot ? 'bg-surface shadow-raised' : 'bg-night text-white'}`}
+        >
+          <dt
+            className={`flex items-center gap-2 text-sm ${dot ? 'text-ink-muted' : 'text-night-muted'}`}
+          >
+            {dot && <span aria-hidden className={`size-2.5 rounded-full ${dot}`} />}
+            {label}
+          </dt>
+          <dd className="mt-3 font-display text-3xl uppercase leading-none tracking-wide">
+            {value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -89,7 +99,9 @@ export function GoalsPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
-      <h1 className="text-xl font-semibold">Goals</h1>
+      <h1 className="font-display text-5xl uppercase leading-[0.9] tracking-wide sm:text-6xl">
+        Goals
+      </h1>
 
       {current.isPending || history.isPending ? (
         <div className="flex justify-center py-12 text-ink-muted">
@@ -128,7 +140,7 @@ export function GoalsPage() {
             {history.data.items.length === 0 ? (
               <p className="text-sm text-ink-muted">Your goal changes will be listed here.</p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface">
                 {history.data.items.map((goal) => {
                   const status =
                     goal.id === currentGoal?.id
@@ -137,12 +149,14 @@ export function GoalsPage() {
                         ? 'Upcoming'
                         : null;
                   return (
-                    <li key={goal.id} className="flex items-center gap-3 py-2">
+                    <li key={goal.id} className="flex items-center gap-3 py-2.5 pl-4 pr-2">
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="font-medium">
                           From {formatShortDate(goal.effectiveFrom)}
                           {status && (
-                            <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-muted">
+                            <span
+                              className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${status === 'Current' ? 'bg-success text-success-ink' : 'bg-surface-muted text-ink'}`}
+                            >
                               {status}
                             </span>
                           )}
@@ -156,7 +170,7 @@ export function GoalsPage() {
                         type="button"
                         aria-label={`Delete the goals from ${formatShortDate(goal.effectiveFrom)}`}
                         onClick={() => setDeleting(goal)}
-                        className="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-ink"
+                        className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                       >
                         <Trash2 aria-hidden className="size-4" />
                       </button>

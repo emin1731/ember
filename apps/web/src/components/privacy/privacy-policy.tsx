@@ -16,17 +16,21 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function PrivacyPolicy({ contactEmail }: { contactEmail: string | null }) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-8 flex items-center gap-2">
-        <Flame aria-hidden className="size-7 text-accent" />
-        <span className="text-lg font-semibold">Ember</span>
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white shadow-raised">
+          <Flame aria-hidden className="size-5" />
+        </span>
+        <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
       </div>
-      <h1 className="text-2xl font-semibold">Privacy</h1>
+      <h1 className="font-display text-5xl uppercase leading-[0.9] tracking-wide sm:text-6xl">
+        Privacy
+      </h1>
       <p className="mt-2 text-ink-muted">
         Ember stores only what it needs to track your food, and nothing is sold or shared for
         advertising.
       </p>
 
-      <div className="mt-8 flex flex-col gap-8 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5">
+      <div className="mt-8 flex flex-col gap-8 rounded-[var(--radius-card)] bg-card p-6 leading-relaxed shadow-card sm:p-8 [&_ul]:list-disc [&_ul]:pl-5">
         <Section title="What is stored">
           <ul>
             <li>

@@ -781,10 +781,15 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 
 ### 8.4 Design and responsiveness
 
-- Light theme only: white background, one accent colour, neutral greys; red only for over-goal values. Colours, spacing and radii are Tailwind v4 theme tokens in `globals.css` (`@theme`). The accent is orange-700 (`#c2410c`) so white text on it meets WCAG AA contrast (5.2:1); `accent-strong` (orange-800) is for hover and links.
+- Light theme only. Colours, fonts, radii and shadows are Tailwind v4 theme tokens in `globals.css` (`@theme`):
+  - **Surfaces:** a soft grey-green canvas (`#e9edeb`), light cards on it (`#f7f9f8`, 28 px radius, soft shadow with a white inner highlight), white raised controls on cards (fields, pills, inner lists), and black "night" tiles for the most important number on a page (calories eaten, days within goal, the calorie goal).
+  - **Colour:** black (`ink`) for primary actions and the current navigation item; a bright orange-red accent (`#f24f1c`) for data only (calorie bars, progress, avatars), never for text; protein purple, carbs yellow and fat green for macros; light green badges for positive states. Over-goal values are drawn in black (the accent is already orange-red) and always labelled in words, with red only for text and badges. Every text colour meets WCAG AA on the surfaces it is used on.
+  - **Type:** Inter for text and Bebas Neue (a condensed display face, uppercase) for page titles and big numbers, both self-hosted by `next/font` at build time (no requests to Google).
+  - **Shape:** pill buttons, pill navigation and segmented controls, round icon buttons, 16 px rounded fields.
+- Layout: on desktop a top bar with the logo tile, pill navigation and the user (initials avatar, name, email); on mobile a small top bar with the logo and avatar, and a floating dark tab bar at the bottom.
 - Mobile-first layout, single column below 768 px; two columns on desktop (meals left, summary and macros right).
 - Touch targets at least 44 × 44 px; numeric keypad (`inputmode="decimal"`) for quantities.
-- System font stack, no icon fonts (inline SVG icons from lucide-react).
+- No icon fonts (inline SVG icons from lucide-react).
 - Accessible: labelled inputs, keyboard navigation in dialogs, visible focus states, colour never the only signal (over-goal values also get a text label). Dialogs focus their main field when they open (`data-autofocus`). `e2e/tests/a11y.spec.ts` enforces this: axe (WCAG 2.2 A/AA) on every page and dialog, 44 × 44 px targets (links inside sentences excepted; a radio or checkbox counts its label), and a keyboard-only logging flow.
 
 ### 8.5 State and data fetching

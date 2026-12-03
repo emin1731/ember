@@ -66,7 +66,7 @@ export function QuantityInput({
       </div>
       <p
         aria-live="polite"
-        className="rounded-lg bg-surface-muted px-3 py-2 text-sm"
+        className="rounded-2xl bg-surface-muted px-4 py-3 text-sm"
         data-testid="nutrition-preview"
       >
         {nutrients ? (

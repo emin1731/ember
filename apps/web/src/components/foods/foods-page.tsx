@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { DownloadButton } from '@/components/ui/download-button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
@@ -25,6 +26,8 @@ const FILTERS = [
 
 const linkClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+const secondaryLinkClass =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 
 export function FoodsPage() {
   const [search, setSearch] = useState('');
@@ -41,36 +44,30 @@ export function FoodsPage() {
   const items = foods.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold">Foods</h1>
-        <div className="flex gap-2">
-          <Link
-            href="/recipes/new"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            <Plus aria-hidden className="size-4" />
-            New recipe
-          </Link>
-          <Link href="/foods/new" className={linkClass}>
-            <Plus aria-hidden className="size-4" />
-            New food
-          </Link>
-        </div>
-      </div>
+    <main className="mx-auto max-w-4xl px-4 py-6">
+      <PageHeader
+        title="Foods"
+        subtitle="Your foods and recipes, ready to log."
+        actions={
+          <>
+            <Link href="/foods/import" className={secondaryLinkClass}>
+              <Upload aria-hidden className="size-4" />
+              Import
+            </Link>
+            <DownloadButton path="/foods/export">Export</DownloadButton>
+            <Link href="/recipes/new" className={secondaryLinkClass}>
+              <Plus aria-hidden className="size-4" />
+              New recipe
+            </Link>
+            <Link href="/foods/new" className={linkClass}>
+              <Plus aria-hidden className="size-4" />
+              New food
+            </Link>
+          </>
+        }
+      />
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link
-          href="/foods/import"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        >
-          <Upload aria-hidden className="size-4" />
-          Import
-        </Link>
-        <DownloadButton path="/foods/export">Export</DownloadButton>
-      </div>
-
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <TextField
           label="Search"
           type="search"
@@ -96,11 +93,13 @@ export function FoodsPage() {
           <p className="sr-only" role="status">
             {foods.data.pages[0]?.total} results
           </p>
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-card shadow-card">
-            {items.map((food) => (
-              <FoodRow key={food.id} food={food} />
-            ))}
-          </ul>
+          <div className="rounded-[var(--radius-card)] bg-card p-2 shadow-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface">
+              {items.map((food) => (
+                <FoodRow key={food.id} food={food} />
+              ))}
+            </ul>
+          </div>
           {foods.hasNextPage && (
             <div className="mt-4 flex justify-center">
               <Button
@@ -137,13 +136,19 @@ function FoodRow({ food }: { food: FoodResponse }) {
     <li className="flex items-center gap-2">
       <Link
         href={href}
-        className="flex min-h-14 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink"
+        className="flex min-h-16 flex-1 items-center gap-3 px-4 py-2.5 hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
       >
+        <span
+          aria-hidden
+          className={`flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-xl ${food.kind === 'RECIPE' ? 'bg-ink text-white' : 'bg-surface-muted text-ink'}`}
+        >
+          {food.name.trim().charAt(0).toUpperCase()}
+        </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-medium">
             {food.name}
             {food.kind === 'RECIPE' && (
-              <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-muted">
+              <span className="ml-2 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-ink">
                 Recipe
               </span>
             )}
@@ -187,7 +192,7 @@ function EmptyState({ q, filter }: { q: string; filter: FoodFilter }) {
   else message = 'Your food library is empty. Add the foods you eat often.';
 
   return (
-    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-8 text-center text-ink-muted">
+    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted shadow-card">
       <p>{message}</p>
       {filter === 'FOOD' && (
         <Link

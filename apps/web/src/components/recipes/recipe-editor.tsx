@@ -22,11 +22,13 @@ function PageHeader({ title }: { title: string }) {
       <Link
         href="/foods"
         aria-label="Back to foods"
-        className="-ml-2 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
+        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <ArrowLeft aria-hidden className="size-5" />
       </Link>
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <h1 className="font-display text-5xl uppercase leading-[0.9] tracking-wide sm:text-6xl">
+        {title}
+      </h1>
     </div>
   );
 }
@@ -40,17 +42,19 @@ export function NewRecipe() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
       <PageHeader title="New recipe" />
-      <RecipeForm
-        initial={emptyRecipeForm()}
-        submitLabel="Create recipe"
-        saving={create.isPending}
-        onSubmit={async (recipe: RecipeRequest) => {
-          const created = await create.mutateAsync(recipe);
-          await queryClient.invalidateQueries({ queryKey: foodKeys.all });
-          toast.show({ message: `Created ${created.name}`, tone: 'success' });
-          router.push('/foods');
-        }}
-      />
+      <div className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-8">
+        <RecipeForm
+          initial={emptyRecipeForm()}
+          submitLabel="Create recipe"
+          saving={create.isPending}
+          onSubmit={async (recipe: RecipeRequest) => {
+            const created = await create.mutateAsync(recipe);
+            await queryClient.invalidateQueries({ queryKey: foodKeys.all });
+            toast.show({ message: `Created ${created.name}`, tone: 'success' });
+            router.push('/foods');
+          }}
+        />
+      </div>
     </main>
   );
 }
@@ -108,7 +112,7 @@ export function EditRecipe({ id }: { id: string }) {
     <main className="mx-auto max-w-2xl px-4 py-6">
       <PageHeader title={item.name} />
       {item.archived && (
-        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-line bg-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-[var(--radius-tile)] bg-surface p-4 shadow-raised sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm">
             This recipe is archived. It is hidden from search but kept in your history.
           </p>
@@ -117,31 +121,33 @@ export function EditRecipe({ id }: { id: string }) {
           </Button>
         </div>
       )}
-      <RecipeForm
-        key={item.updatedAt}
-        initial={formFromDetail(item)}
-        submitLabel="Save changes"
-        saving={update.isPending}
-        onSubmit={async (body) => {
-          const saved = await update.mutateAsync(body);
-          await done(`Saved ${saved.name}`);
-        }}
-      >
-        {!item.archived && (
-          <Button variant="secondary" onClick={() => setConfirmArchive(true)}>
-            Archive
-          </Button>
-        )}
-      </RecipeForm>
-      <ConfirmDialog
-        open={confirmArchive}
-        title={`Archive ${item.name}?`}
-        description="It disappears from search and lists. Your log keeps it, and you can restore it from the Archived filter."
-        confirmLabel="Archive"
-        loading={archive.isPending}
-        onConfirm={() => archive.mutate()}
-        onCancel={() => setConfirmArchive(false)}
-      />
+      <div className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-8">
+        <RecipeForm
+          key={item.updatedAt}
+          initial={formFromDetail(item)}
+          submitLabel="Save changes"
+          saving={update.isPending}
+          onSubmit={async (body) => {
+            const saved = await update.mutateAsync(body);
+            await done(`Saved ${saved.name}`);
+          }}
+        >
+          {!item.archived && (
+            <Button variant="secondary" onClick={() => setConfirmArchive(true)}>
+              Archive
+            </Button>
+          )}
+        </RecipeForm>
+        <ConfirmDialog
+          open={confirmArchive}
+          title={`Archive ${item.name}?`}
+          description="It disappears from search and lists. Your log keeps it, and you can restore it from the Archived filter."
+          confirmLabel="Archive"
+          loading={archive.isPending}
+          onConfirm={() => archive.mutate()}
+          onCancel={() => setConfirmArchive(false)}
+        />
+      </div>
     </main>
   );
 }

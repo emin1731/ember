@@ -156,7 +156,7 @@ function FoodSearch({
           </div>
         )
       ) : (
-        <ul className="divide-y divide-line rounded-lg border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface shadow-raised">
           {items.map((food) => {
             const loggable = loggableFromFood(food) !== null;
             return (
@@ -165,13 +165,19 @@ function FoodSearch({
                   type="button"
                   disabled={!loggable}
                   onClick={() => onChoose(food)}
-                  className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
                 >
+                  <span
+                    aria-hidden
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-xl ${food.kind === 'RECIPE' ? 'bg-ink text-white' : 'bg-surface-muted text-ink'}`}
+                  >
+                    {food.name.trim().charAt(0).toUpperCase()}
+                  </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium">
                       {food.name}
                       {food.kind === 'RECIPE' && (
-                        <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-muted">
+                        <span className="ml-2 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-ink">
                           Recipe
                         </span>
                       )}
@@ -298,7 +304,7 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
         type="button"
         onClick={onBack}
         aria-label="Back to search"
-        className="-ml-2 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
+        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <ArrowLeft aria-hidden className="size-5" />
       </button>

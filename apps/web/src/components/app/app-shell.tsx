@@ -75,7 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             {me && (
               <Link
                 href="/settings"
-                aria-label={`Account: ${me.displayName}`}
                 className="flex min-h-11 items-center gap-3 rounded-full py-1 pl-1 pr-3 hover:bg-surface/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <span

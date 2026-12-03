@@ -120,12 +120,15 @@ export function RecipeForm({
         {state.lines.length > 0 && (
           <ul className="flex flex-col gap-3">
             {state.lines.map((line, index) => (
-              <li key={line.key} className="rounded-lg border border-line p-3">
+              <li
+                key={line.key}
+                className="rounded-[var(--radius-tile)] bg-surface p-3 shadow-raised"
+              >
                 <div className="mb-2 flex items-center gap-2">
                   <span className="flex-1 font-medium">
                     {line.food.name}
                     {line.food.archived && (
-                      <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs text-ink-muted">
+                      <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink">
                         archived
                       </span>
                     )}
@@ -139,7 +142,7 @@ export function RecipeForm({
                     type="button"
                     aria-label={`Remove ${line.food.name}`}
                     onClick={() => set({ lines: state.lines.filter((l) => l.key !== line.key) })}
-                    className="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-danger"
+                    className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
                     <X aria-hidden className="size-4" />
                   </button>
@@ -201,6 +204,7 @@ export function RecipeForm({
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="radio"
+              className="size-4 accent-ink"
               name="cooked-weight"
               checked={!state.weighed}
               onChange={() => set({ weighed: false })}
@@ -211,6 +215,7 @@ export function RecipeForm({
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="radio"
+              className="size-4 accent-ink"
               name="cooked-weight"
               checked={state.weighed}
               onChange={() => set({ weighed: true })}
@@ -233,7 +238,7 @@ export function RecipeForm({
 
       <section
         aria-label="Recipe totals"
-        className="rounded-lg bg-surface-muted p-4"
+        className="rounded-[var(--radius-tile)] bg-surface p-4 shadow-raised"
         data-testid="recipe-totals"
       >
         {preview ? (

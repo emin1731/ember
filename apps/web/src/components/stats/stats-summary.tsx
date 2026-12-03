@@ -2,12 +2,26 @@ import type { StatsResponse } from '@ember/shared';
 import { formatKcal, formatMacro } from '@/lib/format';
 import { daysText } from '@/lib/stats';
 
-function Item({ label, value, detail }: { label: string; value: string; detail?: string }) {
+function Item({
+  label,
+  value,
+  detail,
+  dark = false,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  dark?: boolean;
+}) {
   return (
-    <div className="rounded-[var(--radius-card)] bg-card shadow-card p-3">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="text-lg font-semibold">{value}</dd>
-      {detail && <dd className="text-sm text-ink-muted">{detail}</dd>}
+    <div
+      className={`flex flex-col rounded-[var(--radius-card)] p-5 shadow-card ${dark ? 'bg-night text-white' : 'bg-card'}`}
+    >
+      <dt className={`text-sm ${dark ? 'text-night-muted' : 'text-ink-muted'}`}>{label}</dt>
+      <dd className="mt-3 font-display text-4xl uppercase leading-none tracking-wide">{value}</dd>
+      {detail && (
+        <dd className={`mt-2 text-sm ${dark ? 'text-night-muted' : 'text-ink-muted'}`}>{detail}</dd>
+      )}
     </div>
   );
 }
@@ -23,7 +37,7 @@ export function StatsSummary({ stats }: { stats: StatsResponse }) {
 
   return (
     <section aria-label="Summary">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Item
           label="Average calories"
           value={`${formatKcal(averages.calories)} kcal`}
@@ -38,6 +52,7 @@ export function StatsSummary({ stats }: { stats: StatsResponse }) {
               : 'No goal set'
           }
           detail={stats.daysWithGoal > 0 ? 'Within ±10% of the calorie goal' : undefined}
+          dark
         />
         <Item label="Average protein" {...macro('protein')} />
         <Item label="Average carbs" {...macro('carbs')} />

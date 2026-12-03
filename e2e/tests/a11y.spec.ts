@@ -213,8 +213,11 @@ test('log a food with the keyboard only, with a visible focus ring', async ({ pa
         const el = document.activeElement as HTMLElement | null;
         if (!el) return null;
         const style = getComputedStyle(el);
+        // The accessible name leaves out decorative (aria-hidden) parts such as letter tiles.
+        const visible = el.cloneNode(true) as HTMLElement;
+        visible.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
         return {
-          name: (el.getAttribute('aria-label') ?? el.textContent ?? '').trim(),
+          name: (el.getAttribute('aria-label') ?? visible.textContent ?? '').trim(),
           ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
         };
       });

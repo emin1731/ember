@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/alert';
+import { PageHeader } from '@/components/ui/page-header';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
 import { useMe } from '@/lib/api/queries';
@@ -26,7 +27,7 @@ import { CaloriesBarChart } from './calories-bar-chart';
 import { StatsSummary } from './stats-summary';
 
 const arrow =
-  'flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
+  'flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
 function ArrowLink({ href, label, icon }: { href: string | null; label: string; icon: ReactNode }) {
   return href ? (
@@ -68,12 +69,17 @@ export function StatsPage({
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 md:py-6">
-      <h1 className="text-xl font-semibold">Statistics</h1>
-      <SegmentedControl
-        label="Period"
-        options={PERIOD_OPTIONS}
-        value={period}
-        onChange={(value) => router.push(statsHref(value, end))}
+      <PageHeader
+        title="Statistics"
+        subtitle="Calories and macros over time, against your goals."
+        actions={
+          <SegmentedControl
+            label="Period"
+            options={PERIOD_OPTIONS}
+            value={period}
+            onChange={(value) => router.push(statsHref(value, end))}
+          />
+        }
       />
       <div className="flex flex-wrap items-center gap-2">
         <ArrowLink
@@ -81,7 +87,7 @@ export function StatsPage({
           label="Previous period"
           icon={<ChevronLeft aria-hidden className="size-5" />}
         />
-        <p className="min-w-0 flex-1 text-center font-medium sm:flex-none" aria-live="polite">
+        <p className="min-w-0 px-2 text-center font-medium" aria-live="polite">
           {rangeLabel(range.from, range.to)}
         </p>
         <ArrowLink
@@ -92,7 +98,7 @@ export function StatsPage({
         {end !== today && (
           <Link
             href={statsHref(period, today)}
-            className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-medium shadow-raised hover:bg-surface-muted"
+            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Today
           </Link>
@@ -106,7 +112,7 @@ export function StatsPage({
       ) : stats.isError ? (
         <Alert tone="error">{errorMessage(stats.error)}</Alert>
       ) : stats.data.daysLogged === 0 ? (
-        <p className="rounded-[var(--radius-card)] bg-card shadow-card p-6 text-center text-ink-muted">
+        <p className="rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted shadow-card">
           Nothing logged in this period.
         </p>
       ) : (

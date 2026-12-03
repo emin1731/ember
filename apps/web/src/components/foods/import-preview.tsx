@@ -66,7 +66,7 @@ function DuplicateItem({ duplicate }: { duplicate: Duplicate }) {
         </tbody>
       </table>
       {duplicate.warning && (
-        <p className="mt-2 rounded-lg border border-line bg-surface-muted p-2 text-sm">
+        <p className="mt-3 rounded-2xl bg-surface-muted p-3 text-sm">
           Won’t be updated: {duplicate.warning.message} Used in{' '}
           {duplicate.warning.recipes.map((recipe, i) => (
             <span key={recipe.id}>
