@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <span
                   aria-hidden
-                  className="flex size-11 items-center justify-center rounded-full bg-accent text-sm font-semibold text-ink"
+                  className="flex size-11 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink ring-1 ring-line"
                 >
                   {initials(me.displayName)}
                 </span>
@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             href="/settings"
             aria-label={`Account: ${me.displayName}`}
-            className="flex size-11 items-center justify-center rounded-full bg-accent text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="flex size-11 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink ring-1 ring-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <span aria-hidden>{initials(me.displayName)}</span>
           </Link>
