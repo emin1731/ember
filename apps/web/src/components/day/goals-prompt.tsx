@@ -41,7 +41,7 @@ export function GoalsPrompt() {
   return (
     <section
       aria-labelledby="goals-prompt-title"
-      className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:flex-row sm:items-center"
+      className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-card p-5 sm:flex-row sm:items-center"
     >
       <span className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white sm:flex">
         <Target aria-hidden className="size-6" />
@@ -57,7 +57,7 @@ export function GoalsPrompt() {
       <div className="flex gap-2">
         <Link
           href="/goals"
-          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Set goals
         </Link>

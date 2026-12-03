@@ -20,10 +20,7 @@ export function MealSection({
   const label = MEAL_LABELS[meal.meal];
   const headingId = `meal-${meal.meal.toLowerCase()}`;
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-[var(--radius-card)] bg-card shadow-card"
-    >
+    <section aria-labelledby={headingId} className="rounded-[var(--radius-card)] bg-card">
       <div className="flex items-center gap-2 py-3 pl-5 pr-3">
         <h2 id={headingId} className="flex-1 text-base font-semibold tracking-tight">
           {label}
@@ -36,7 +33,7 @@ export function MealSection({
           type="button"
           onClick={onAdd}
           aria-label={`Add to ${label}`}
-          className="flex size-11 items-center justify-center rounded-full bg-ink text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-11 items-center justify-center rounded-full bg-ink text-white hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <Plus aria-hidden className="size-5" />
         </button>

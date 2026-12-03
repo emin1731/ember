@@ -20,7 +20,7 @@ export function DailySummary({
   return (
     <section
       aria-labelledby="summary-title"
-      className="rounded-[var(--radius-card)] bg-night p-6 text-white shadow-card"
+      className="rounded-[var(--radius-card)] bg-night p-6 text-white"
     >
       <h2 id="summary-title" className="text-sm font-medium text-night-muted">
         Daily summary
@@ -89,10 +89,7 @@ export function MacroProgress({
   goal: GoalSnapshot | null;
 }) {
   return (
-    <section
-      aria-labelledby="macros-title"
-      className="rounded-[var(--radius-card)] bg-card p-6 shadow-card"
-    >
+    <section aria-labelledby="macros-title" className="rounded-[var(--radius-card)] bg-card p-6">
       <h2 id="macros-title" className="mb-4 text-base font-semibold tracking-tight">
         Macros
       </h2>

@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { formatDayLabel, relativeDay } from '@/lib/day-labels';
 
 const arrow =
-  'flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
+  'flex size-11 items-center justify-center rounded-full bg-surface text-ink ring-1 ring-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
 /** Previous / next day, today, and a native date picker limited to the allowed range (spec §3.5). */
 export function DateNavigator({
@@ -67,13 +67,13 @@ export function DateNavigator({
             const value = event.target.value;
             if (isIsoDate(value) && value >= min && value <= max) router.push(`/day/${value}`);
           }}
-          className="min-h-11 rounded-full bg-surface px-4 text-sm shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="min-h-11 rounded-full bg-surface px-4 text-sm ring-1 ring-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
         {dayLink(next, next <= max, 'Next day', <ChevronRight aria-hidden className="size-5" />)}
         {date !== today && (
           <Link
             href={`/day/${today}`}
-            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Today
           </Link>
