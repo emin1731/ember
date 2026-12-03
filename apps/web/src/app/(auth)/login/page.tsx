@@ -23,7 +23,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
       title="Log in"
       footer={
         <div className="flex flex-col gap-2">
-          <TextLink href="/forgot-password">Forgot your password?</TextLink>
+          <TextLink
+            href="/forgot-password"
+            className="inline-flex min-h-11 items-center self-start"
+          >
+            Forgot your password?
+          </TextLink>
           <p>
             New to Ember? <TextLink href="/register">Create an account</TextLink>
           </p>

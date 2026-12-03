@@ -47,6 +47,7 @@ export function QuantityInput({
           inputMode="decimal"
           autoComplete="off"
           autoFocus
+          data-autofocus
           value={value.quantity}
           error={error}
           onChange={(event) => onChange({ ...value, quantity: event.target.value })}

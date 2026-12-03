@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { createVerifiedUser } from './users';
 
 /** CSP without 'unsafe-eval' and Caddy's headers exist only on the production stack, not `pnpm dev`. */
 const productionStack = (process.env.E2E_BASE_URL ?? 'https://localhost').startsWith('https://');
@@ -49,4 +50,37 @@ test('unknown API routes return problem details, not the web app', async ({ requ
   expect(response.status()).toBe(404);
   expect(response.headers()['content-type']).toContain('application/problem+json');
   expect((await response.json()).type).toBe('/problems/not-found');
+});
+
+test('the session cookie is a __Host- cookie: Secure, HttpOnly, SameSite=Lax, Path=/', async ({
+  request,
+}) => {
+  test.skip(!productionStack, 'production stack only');
+  const { email, password } = await createVerifiedUser(request, 'cookie');
+  const login = await request.post('/api/auth/login', {
+    headers: { 'X-Requested-With': 'ember' },
+    data: { email, password },
+  });
+  expect(login.status()).toBe(200);
+  const cookie = login.headersArray().find((h) => h.name.toLowerCase() === 'set-cookie')?.value;
+  expect(cookie).toMatch(/^__Host-ember_session=[^;]+;/);
+  expect(cookie).toMatch(/; Path=\//);
+  expect(cookie).toMatch(/; HttpOnly/i);
+  expect(cookie).toMatch(/; Secure/i);
+  expect(cookie).toMatch(/; SameSite=Lax/i);
+  expect(cookie).not.toMatch(/; Domain=/i);
+});
+
+test('no API documentation is exposed', async ({ request }) => {
+  for (const path of ['/api/docs', '/api/swagger', '/api/openapi.json', '/api/docs-json']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test('plain HTTP redirects to HTTPS', async ({ request }) => {
+  test.skip(!productionStack, 'production stack only');
+  const base = new URL(process.env.E2E_BASE_URL ?? 'https://localhost');
+  const response = await request.get(`http://${base.host}/login`, { maxRedirects: 0 });
+  expect([301, 308]).toContain(response.status());
+  expect(response.headers()['location']).toBe(`https://${base.host}/login`);
 });

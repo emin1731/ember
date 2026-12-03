@@ -133,6 +133,7 @@ function FoodSearch({
         type="search"
         autoComplete="off"
         autoFocus
+        data-autofocus
         placeholder="Egg, oats, coffee…"
         value={search}
         onChange={(event) => setSearch(event.target.value)}

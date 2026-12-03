@@ -780,11 +780,11 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 
 ### 8.4 Design and responsiveness
 
-- Light theme only: white background, one accent colour, neutral greys; red only for over-goal values. Colours, spacing and radii are Tailwind v4 theme tokens in `globals.css` (`@theme`).
+- Light theme only: white background, one accent colour, neutral greys; red only for over-goal values. Colours, spacing and radii are Tailwind v4 theme tokens in `globals.css` (`@theme`). The accent is orange-700 (`#c2410c`) so white text on it meets WCAG AA contrast (5.2:1); `accent-strong` (orange-800) is for hover and links.
 - Mobile-first layout, single column below 768 px; two columns on desktop (meals left, summary and macros right).
 - Touch targets at least 44 × 44 px; numeric keypad (`inputmode="decimal"`) for quantities.
 - System font stack, no icon fonts (inline SVG icons from lucide-react).
-- Accessible: labelled inputs, keyboard navigation in dialogs, visible focus states, colour never the only signal (over-goal values also get a text label).
+- Accessible: labelled inputs, keyboard navigation in dialogs, visible focus states, colour never the only signal (over-goal values also get a text label). Dialogs focus their main field when they open (`data-autofocus`). `e2e/tests/a11y.spec.ts` enforces this: axe (WCAG 2.2 A/AA) on every page and dialog, 44 × 44 px targets (links inside sentences excepted; a radio or checkbox counts its label), and a keyboard-only logging flow.
 
 ### 8.5 State and data fetching
 
@@ -941,7 +941,8 @@ ember/
 │   ├── Caddyfile
 │   ├── setup-server.sh               # one-time VPS setup (user, SSH, ufw, updates, Docker)
 │   ├── backup.sh                     # nightly pg_dump → rclone crypt remote
-│   └── restore-test.sh               # restore a dump into a scratch database
+│   ├── restore-test.sh               # restore a dump into a scratch database
+│   └── launch-check.sh               # HTTPS, headers, CSP, hidden docs, rate limits on the live site
 ├── docker-compose.yml
 ├── docker-compose.dev.yml            # local Postgres 18 + Mailpit for dev email
 ├── pnpm-workspace.yaml

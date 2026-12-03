@@ -196,6 +196,20 @@ docker compose up --detach --wait
 
 - **Disk:** `df -h /` now and then; old images are the usual cause of growth (`docker image prune --force` after updates). Backups take 14 days × the dump size in `/opt/backups`.
 
+### 7. Launch checklist
+
+Run these once the site is live, and again after big changes:
+
+- [ ] `deploy/launch-check.sh ember.example.com --rate-limit` **(laptop)** passes. It checks the HTTPS redirect and certificate, `/api/health`, the page and API Content-Security-Policies, the security headers, that no API docs are exposed, the public privacy page, and that login is rate limited (this blocks logins from your IP for 15 minutes).
+- [ ] A header scanner (e.g. [securityheaders.com](https://securityheaders.com)) gives no warnings for the domain.
+- [ ] In the browser, after logging in: the session cookie is `__Host-ember_session`, *Secure*, *HttpOnly*, *SameSite=Lax* (DevTools → Application → Cookies).
+- [ ] `.env` has no `RATE_LIMIT_MULTIPLIER` (it is only for test stacks).
+- [ ] A real verification email landed in the inbox, with SPF, DKIM and DMARC passing (step 4).
+- [ ] A backup ran, reached the remote, and a restore test passed on the server (step 5); its date is in the table there.
+- [ ] The uptime monitor is green, and the backup heartbeat (if used) has received a ping (step 6).
+
+The automated tests already cover accessibility (`e2e/tests/a11y.spec.ts`: axe WCAG 2.2 AA on every page and dialog, 44 × 44 px touch targets, and logging a food with the keyboard alone with a visible focus ring), on desktop and mobile viewports.
+
 ### Updating
 
 ```bash

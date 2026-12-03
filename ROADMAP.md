@@ -388,6 +388,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [ ] **M8.7 Accessibility, responsive pass and launch** · M · §8.4
   - axe checks in Playwright, keyboard-only walkthrough, 44 px targets, colour not the only signal.
   - Launch checklist: Swagger/docs not exposed, rate limits on, `__Host-` cookie set, security headers present (check with a header scanner), backup restored once, first deploy done.
+  - Repo part done: `e2e/tests/a11y.spec.ts` (axe on every page and dialog, touch targets, keyboard-only logging); fixes it found (accent contrast, dialog autofocus, three small targets); smoke tests for the `__Host-` cookie, hidden API docs and the HTTPS redirect; `deploy/launch-check.sh` for the live site; launch checklist in the README. **Waiting:** the first deploy, then the checklist on the live site.
 
 ---
 

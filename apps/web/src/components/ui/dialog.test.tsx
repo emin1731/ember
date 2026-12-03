@@ -26,6 +26,23 @@ function Harness({ onClose = () => {} }: { onClose?: () => void }) {
 }
 
 describe('Dialog', () => {
+  it('focuses the field marked data-autofocus once it is shown', () => {
+    function WithField() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open</button>
+          <Dialog open={open} onClose={() => setOpen(false)} title="Add food">
+            <input aria-label="Search foods" data-autofocus />
+          </Dialog>
+        </>
+      );
+    }
+    render(<WithField />);
+    fireEvent.click(screen.getByText('Open'));
+    expect(document.activeElement).toBe(screen.getByLabelText('Search foods'));
+  });
+
   it('opens as a labelled modal and closes with the close button', () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} />);

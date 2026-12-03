@@ -10,8 +10,9 @@
   --color-ink: #1c1917;
   --color-ink-muted: #78716c;
   --color-line: #e7e5e4;
-  --color-accent: #ea580c;
-  --color-accent-strong: #c2410c;
+  /* White text on the accent meets WCAG AA (5.2:1); accent-strong is for hover and links (7.3:1). */
+  --color-accent: #c2410c;
+  --color-accent-strong: #9a3412;
   --color-danger: #dc2626;
 
   --radius-card: 0.75rem;
