@@ -1,5 +1,4 @@
 import { LIMITS } from '@ember/shared';
-import { Flame } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { TextLink } from '@/components/ui/text-link';
 
@@ -17,10 +16,7 @@ export function PrivacyPolicy({ contactEmail }: { contactEmail: string | null })
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className="mb-6 flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white">
-          <Flame aria-hidden className="size-5" />
-        </span>
-        <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
+        <span className="font-display text-3xl uppercase leading-none tracking-wide">Ember</span>
       </div>
       <h1 className="font-display text-5xl uppercase leading-[0.9] tracking-wide sm:text-6xl">
         Privacy

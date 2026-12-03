@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ChartColumn, Flame, Salad, Settings, Target } from 'lucide-react';
+import { CalendarDays, ChartColumn, Salad, Settings, Target } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -53,10 +53,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 hidden bg-canvas/85 backdrop-blur-md md:block">
         <nav aria-label="Main" className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-6">
           <div className="flex flex-1 items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white">
-              <Flame aria-hidden className="size-5" />
+            <span className="font-display text-3xl uppercase leading-none tracking-wide">
+              Ember
             </span>
-            <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
           </div>
           <ul className="flex items-center gap-1.5">
             {NAV.map(({ href, label, active }) => (
@@ -95,10 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="flex items-center justify-between px-4 pt-4 md:hidden">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-ink text-white">
-            <Flame aria-hidden className="size-5" />
-          </span>
-          <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
+          <span className="font-display text-3xl uppercase leading-none tracking-wide">Ember</span>
         </div>
         {me && (
           <Link

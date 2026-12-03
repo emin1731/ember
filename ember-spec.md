@@ -744,7 +744,7 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 
 ### 8.2 Key components
 
-- `AppShell` — sticky top navigation bar (desktop: logo left, links right) / bottom tabs (mobile): Today, Foods, Stats, Goals, Settings.
+- `AppShell` — sticky top navigation bar (desktop: wordmark left, links in the middle, the user right) / bottom tabs (mobile): Today, Foods, Stats, Goals, Settings.
 - `DateNavigator` — previous/next arrows, date label, "Today" button, calendar popover; limited to the allowed date range.
 - `DailySummary` — calories consumed, goal, remaining; a ring or bar for progress.
 - `MacroProgress` — three progress bars (protein, carbs, fat), grams versus goal.
@@ -782,11 +782,11 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 ### 8.4 Design and responsiveness
 
 - Light theme only. Colours, fonts and radii are Tailwind v4 theme tokens in `globals.css` (`@theme`):
-  - **Surfaces:** a soft grey-green canvas (`#e9edeb`), flat light cards on it (`#f7f9f8`, 28 px radius), white controls on cards with a thin `#dfe4e1` line (fields, pills, round buttons, inner lists), and black "night" tiles for the most important number on a page (calories eaten, days within goal, the calorie goal). Nothing has a shadow, including dialogs, menus and toasts.
+  - **Surfaces:** a soft grey-green canvas (`#e9edeb`), flat light cards on it (`#f7f9f8`, 28 px radius), white controls on cards with a thin `#dfe4e1` line (fields, pills, round buttons, inner lists), and black "night" tiles for the most important number on a page (calories eaten, days within goal, the calorie goal). Nothing has a shadow, including dialogs, menus and toasts. The flame logo (white on a black rounded tile) is used only as the favicon (`app/icon.svg`).
   - **Colour:** black (`ink`) for primary actions and the current navigation item; a bright orange-red accent (`#f24f1c`) for data only (calorie bars, progress, avatars), never for text; protein purple, carbs yellow and fat green for macros; light green badges for positive states. Over-goal values are drawn in black (the accent is already orange-red) and always labelled in words, with red only for text and badges. Every text colour meets WCAG AA on the surfaces it is used on.
   - **Type:** Inter for text and Bebas Neue (a condensed display face, uppercase) for page titles and big numbers, both self-hosted by `next/font` at build time (no requests to Google).
   - **Shape:** pill buttons, pill navigation and segmented controls, round icon buttons, 16 px rounded fields.
-- Layout: on desktop a top bar with the logo tile, pill navigation and the user (initials avatar, name, email); on mobile a small top bar with the logo and avatar, and a floating dark tab bar at the bottom.
+- Layout: on desktop a top bar with the "EMBER" wordmark (text only, in the display face), pill navigation and the user (initials avatar, name, email); on mobile a small top bar with the wordmark and avatar, and a floating dark tab bar at the bottom.
 - Mobile-first layout, single column below 768 px; two columns on desktop (meals left, summary and macros right).
 - Touch targets at least 44 × 44 px; numeric keypad (`inputmode="decimal"`) for quantities.
 - No icon fonts (inline SVG icons from lucide-react).

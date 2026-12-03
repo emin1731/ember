@@ -29,7 +29,7 @@ export const config = {
   matcher: [
     {
       // Everything except the API (proxied to NestJS) and static assets.
-      source: '/((?!api|_next/static|_next/image|favicon.ico|robots.txt).*)',
+      source: '/((?!api|_next/static|_next/image|favicon.ico|icon.svg|robots.txt).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },
