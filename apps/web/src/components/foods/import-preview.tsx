@@ -8,10 +8,7 @@ type Duplicate = ImportPreviewResponse['duplicates'][number];
 
 function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
-    <details
-      open={count > 0 && count <= 20}
-      className="group rounded-[var(--radius-card)] bg-card shadow-card"
-    >
+    <details open={count > 0 && count <= 20} className="group rounded-[var(--radius-card)] bg-card">
       <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 font-medium">
         <span>
           {title} <span className="text-ink-muted">({count})</span>

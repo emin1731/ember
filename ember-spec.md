@@ -781,8 +781,8 @@ The proxy also sets the per-request Content-Security-Policy nonce (section 9).
 
 ### 8.4 Design and responsiveness
 
-- Light theme only. Colours, fonts, radii and shadows are Tailwind v4 theme tokens in `globals.css` (`@theme`):
-  - **Surfaces:** a soft grey-green canvas (`#e9edeb`), light cards on it (`#f7f9f8`, 28 px radius, soft shadow with a white inner highlight), white raised controls on cards (fields, pills, inner lists), and black "night" tiles for the most important number on a page (calories eaten, days within goal, the calorie goal).
+- Light theme only. Colours, fonts and radii are Tailwind v4 theme tokens in `globals.css` (`@theme`):
+  - **Surfaces:** a soft grey-green canvas (`#e9edeb`), flat light cards on it (`#f7f9f8`, 28 px radius), white controls on cards with a thin `#dfe4e1` line (fields, pills, round buttons, inner lists), and black "night" tiles for the most important number on a page (calories eaten, days within goal, the calorie goal). Nothing has a shadow, including dialogs, menus and toasts.
   - **Colour:** black (`ink`) for primary actions and the current navigation item; a bright orange-red accent (`#f24f1c`) for data only (calorie bars, progress, avatars), never for text; protein purple, carbs yellow and fat green for macros; light green badges for positive states. Over-goal values are drawn in black (the accent is already orange-red) and always labelled in words, with red only for text and badges. Every text colour meets WCAG AA on the surfaces it is used on.
   - **Type:** Inter for text and Bebas Neue (a condensed display face, uppercase) for page titles and big numbers, both self-hosted by `next/font` at build time (no requests to Google).
   - **Shape:** pill buttons, pill navigation and segmented controls, round icon buttons, 16 px rounded fields.

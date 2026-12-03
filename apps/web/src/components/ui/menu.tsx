@@ -76,7 +76,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className="absolute right-0 top-full z-20 mt-2 min-w-56 rounded-2xl bg-surface p-1.5 shadow-[0_20px_40px_-20px_rgb(17_20_19/0.35)] ring-1 ring-line"
+          className="absolute right-0 top-full z-20 mt-2 min-w-56 rounded-2xl bg-surface p-1.5 ring-1 ring-line"
         >
           {items.map((item) => (
             <li key={item.label} role="none">

@@ -104,7 +104,7 @@ function ToastView({
 
   return (
     <div
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm shadow-[0_20px_40px_-16px_rgb(17_20_19/0.5)] ${TONES[toast.tone ?? 'info']}`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm ${TONES[toast.tone ?? 'info']}`}
     >
       <span className="flex-1">{toast.message}</span>
       {toast.action && (

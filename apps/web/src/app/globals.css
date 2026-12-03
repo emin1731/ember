@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens (spec §8.4). A soft grey-green canvas, light cards with large radii and soft
- * shadows, black for primary actions, and a bright orange-red accent for data (bars, progress,
- * dots), never for text. Big numbers and page titles use a condensed display face.
+ * Design tokens (spec §8.4). A soft grey-green canvas, flat light cards with large radii (no
+ * shadows; white controls on cards get a thin line instead), black for primary actions, and a
+ * bright orange-red accent for data (bars, progress, dots), never for text. Big numbers and page titles use a condensed display face.
  */
 @theme {
   --font-sans:
@@ -40,11 +40,6 @@
 
   --radius-card: 1.75rem;
   --radius-tile: 1.25rem;
-
-  --shadow-card:
-    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(17 20 19 / 0.04),
-    0 18px 40px -28px rgb(17 20 19 / 0.25);
-  --shadow-raised: 0 1px 2px rgb(17 20 19 / 0.06), 0 6px 16px -10px rgb(17 20 19 / 0.25);
 }
 
 :root {

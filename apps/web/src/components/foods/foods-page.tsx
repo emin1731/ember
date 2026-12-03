@@ -25,9 +25,9 @@ const FILTERS = [
 ] as const;
 
 const linkClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const secondaryLinkClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium ring-1 ring-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 
 export function FoodsPage() {
   const [search, setSearch] = useState('');
@@ -93,7 +93,7 @@ export function FoodsPage() {
           <p className="sr-only" role="status">
             {foods.data.pages[0]?.total} results
           </p>
-          <div className="rounded-[var(--radius-card)] bg-card p-2 shadow-card">
+          <div className="rounded-[var(--radius-card)] bg-card p-2">
             <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface">
               {items.map((food) => (
                 <FoodRow key={food.id} food={food} />
@@ -192,7 +192,7 @@ function EmptyState({ q, filter }: { q: string; filter: FoodFilter }) {
   else message = 'Your food library is empty. Add the foods you eat often.';
 
   return (
-    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted shadow-card">
+    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted">
       <p>{message}</p>
       {filter === 'FOOD' && (
         <Link

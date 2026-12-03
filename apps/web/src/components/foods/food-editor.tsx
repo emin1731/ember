@@ -22,7 +22,7 @@ function PageHeader({ title }: { title: string }) {
       <Link
         href="/foods"
         aria-label="Back to foods"
-        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink ring-1 ring-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <ArrowLeft aria-hidden className="size-5" />
       </Link>
@@ -42,7 +42,7 @@ export function NewFood({ initialName }: { initialName?: string }) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
       <PageHeader title="New food" />
-      <div className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-8">
+      <div className="rounded-[var(--radius-card)] bg-card p-5 sm:p-8">
         <FoodForm
           defaultValues={emptyFoodForm(initialName)}
           submitLabel="Create food"
@@ -111,7 +111,7 @@ export function EditFood({ id }: { id: string }) {
     <main className="mx-auto max-w-2xl px-4 py-6">
       <PageHeader title={item.name} />
       {item.archived && (
-        <div className="mb-6 flex flex-col gap-3 rounded-[var(--radius-tile)] bg-surface p-4 shadow-raised sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-[var(--radius-tile)] bg-surface p-4 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm">
             This food is archived. It is hidden from search but kept in your history.
           </p>
@@ -120,7 +120,7 @@ export function EditFood({ id }: { id: string }) {
           </Button>
         </div>
       )}
-      <div className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-8">
+      <div className="rounded-[var(--radius-card)] bg-card p-5 sm:p-8">
         <FoodForm
           key={item.updatedAt}
           defaultValues={foodToForm(item)}

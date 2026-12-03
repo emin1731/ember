@@ -30,7 +30,7 @@ export function SelectField({
         id={selectId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="min-h-12 rounded-2xl border border-line bg-surface px-4 text-base shadow-raised outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10 aria-invalid:border-danger"
+        className="min-h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10 aria-invalid:border-danger"
         {...select}
       >
         {children}

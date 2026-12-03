@@ -7,9 +7,9 @@ import { Spinner } from './spinner';
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-white shadow-raised hover:bg-ink/85',
-  secondary: 'bg-surface text-ink shadow-raised hover:bg-surface-muted',
-  danger: 'bg-danger text-white shadow-raised hover:bg-danger/90',
+  primary: 'bg-ink text-white hover:bg-ink/85',
+  secondary: 'bg-surface text-ink ring-1 ring-line hover:bg-surface-muted',
+  danger: 'bg-danger text-white hover:bg-danger/90',
   ghost: 'text-ink hover:bg-surface-muted',
 };
 

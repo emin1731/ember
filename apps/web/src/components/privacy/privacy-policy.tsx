@@ -17,7 +17,7 @@ export function PrivacyPolicy({ contactEmail }: { contactEmail: string | null })
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className="mb-6 flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white shadow-raised">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white">
           <Flame aria-hidden className="size-5" />
         </span>
         <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
@@ -30,7 +30,7 @@ export function PrivacyPolicy({ contactEmail }: { contactEmail: string | null })
         advertising.
       </p>
 
-      <div className="mt-8 flex flex-col gap-8 rounded-[var(--radius-card)] bg-card p-6 leading-relaxed shadow-card sm:p-8 [&_ul]:list-disc [&_ul]:pl-5">
+      <div className="mt-8 flex flex-col gap-8 rounded-[var(--radius-card)] bg-card p-6 leading-relaxed sm:p-8 [&_ul]:list-disc [&_ul]:pl-5">
         <Section title="What is stored">
           <ul>
             <li>

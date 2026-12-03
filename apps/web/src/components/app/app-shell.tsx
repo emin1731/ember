@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 hidden bg-canvas/85 backdrop-blur-md md:block">
         <nav aria-label="Main" className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-6">
           <div className="flex flex-1 items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white shadow-raised">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white">
               <Flame aria-hidden className="size-5" />
             </span>
             <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={href}
                   aria-current={active(pathname) ? 'page' : undefined}
-                  className="flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-medium text-ink shadow-raised transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+                  className="flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
                 >
                   {label}
                 </Link>
@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="flex items-center justify-between px-4 pt-4 md:hidden">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-ink text-white shadow-raised">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-ink text-white">
             <Flame aria-hidden className="size-5" />
           </span>
           <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-ink p-1.5 shadow-[0_20px_40px_-16px_rgb(17_20_19/0.6)] md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-ink p-1.5 md:hidden"
       >
         <ul className="flex">
           {NAV.map(({ href, label, Icon, active }) => (

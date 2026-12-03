@@ -54,7 +54,7 @@ function ChartTooltip({ active, payload }: Partial<TooltipContentProps<number, s
   const point = payload?.[0]?.payload as Datum | undefined;
   if (!active || !point) return null;
   return (
-    <div className="rounded-2xl bg-night px-3.5 py-2.5 text-sm text-white shadow-raised">
+    <div className="rounded-2xl bg-night px-3.5 py-2.5 text-sm text-white">
       <p className="font-medium">{pointTitle(point)}</p>
       <p>{point.calories === null ? 'Not logged' : `${formatKcal(point.calories)} kcal`}</p>
       {point.goal !== null && (
@@ -86,7 +86,7 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
   return (
     <section
       aria-labelledby="calories-chart-title"
-      className="rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-6"
+      className="rounded-[var(--radius-card)] bg-card p-5 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 id="calories-chart-title" className="text-base font-semibold tracking-tight">

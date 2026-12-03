@@ -17,7 +17,7 @@ export function Card({
   return (
     <section
       aria-labelledby={headingId}
-      className={`rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-6 ${border}`}
+      className={`rounded-[var(--radius-card)] bg-card p-5 sm:p-6 ${border}`}
     >
       <h2 id={headingId} className="text-base font-semibold tracking-tight">
         {title}

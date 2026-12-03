@@ -15,7 +15,7 @@ function Item({
 }) {
   return (
     <div
-      className={`flex flex-col rounded-[var(--radius-card)] p-5 shadow-card ${dark ? 'bg-night text-white' : 'bg-card'}`}
+      className={`flex flex-col rounded-[var(--radius-card)] p-5 ${dark ? 'bg-night text-white' : 'bg-card'}`}
     >
       <dt className={`text-sm ${dark ? 'text-night-muted' : 'text-ink-muted'}`}>{label}</dt>
       <dd className="mt-3 font-display text-4xl uppercase leading-none tracking-wide">{value}</dd>

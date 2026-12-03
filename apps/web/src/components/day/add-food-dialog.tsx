@@ -156,7 +156,7 @@ function FoodSearch({
           </div>
         )
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface shadow-raised">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-tile)] bg-surface ring-1 ring-line">
           {items.map((food) => {
             const loggable = loggableFromFood(food) !== null;
             return (
@@ -304,7 +304,7 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
         type="button"
         onClick={onBack}
         aria-label="Back to search"
-        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink ring-1 ring-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <ArrowLeft aria-hidden className="size-5" />
       </button>

@@ -30,7 +30,7 @@ function GoalValues({ goal }: { goal: GoalResponse }) {
       ].map(({ label, value, dot }) => (
         <div
           key={label}
-          className={`rounded-[var(--radius-tile)] p-4 ${dot ? 'bg-surface shadow-raised' : 'bg-night text-white'}`}
+          className={`rounded-[var(--radius-tile)] p-4 ${dot ? 'bg-surface ring-1 ring-line' : 'bg-night text-white'}`}
         >
           <dt
             className={`flex items-center gap-2 text-sm ${dot ? 'text-ink-muted' : 'text-night-muted'}`}

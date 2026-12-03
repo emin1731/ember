@@ -66,7 +66,7 @@ function Result({ result, onAgain }: { result: ImportResult; onAgain: () => void
             ['Invalid', result.invalid],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-[var(--radius-card)] bg-card shadow-card p-3">
+          <div key={label} className="rounded-[var(--radius-card)] bg-card p-3">
             <dt className="text-sm text-ink-muted">{label}</dt>
             <dd className="text-lg font-semibold">{fmt(value)}</dd>
           </div>
@@ -75,7 +75,7 @@ function Result({ result, onAgain }: { result: ImportResult; onAgain: () => void
       <div className="flex flex-wrap gap-2">
         <Link
           href="/foods"
-          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85"
         >
           Go to Foods
         </Link>
@@ -163,7 +163,7 @@ export function ImportPage() {
               type="file"
               accept=".json,application/json"
               onChange={(event) => void onFile(event.target.files?.[0])}
-              className="text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-surface file:shadow-raised file:px-4 file:text-sm file:font-medium hover:file:bg-surface-muted"
+              className="text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-surface file:ring-1 file:ring-line file:px-4 file:text-sm file:font-medium hover:file:bg-surface-muted"
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -177,7 +177,7 @@ export function ImportPage() {
               value={fileName ? '' : text}
               placeholder={fileName ? `Using ${fileName}` : '{ "version": 1, "foods": [ … ] }'}
               onChange={(event) => changeText(event.target.value, null)}
-              className="rounded-2xl border border-line bg-surface p-4 font-mono text-sm shadow-raised outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10"
+              className="rounded-2xl border border-line bg-surface p-4 font-mono text-sm outline-none focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10"
             />
           </div>
           {localError && <Alert tone="error">{localError}</Alert>}

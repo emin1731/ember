@@ -122,7 +122,7 @@ export function RecipeForm({
             {state.lines.map((line, index) => (
               <li
                 key={line.key}
-                className="rounded-[var(--radius-tile)] bg-surface p-3 shadow-raised"
+                className="rounded-[var(--radius-tile)] bg-surface p-3 ring-1 ring-line"
               >
                 <div className="mb-2 flex items-center gap-2">
                   <span className="flex-1 font-medium">
@@ -238,7 +238,7 @@ export function RecipeForm({
 
       <section
         aria-label="Recipe totals"
-        className="rounded-[var(--radius-tile)] bg-surface p-4 shadow-raised"
+        className="rounded-[var(--radius-tile)] bg-surface p-4 ring-1 ring-line"
         data-testid="recipe-totals"
       >
         {preview ? (

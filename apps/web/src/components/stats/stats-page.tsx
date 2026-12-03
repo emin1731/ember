@@ -27,7 +27,7 @@ import { CaloriesBarChart } from './calories-bar-chart';
 import { StatsSummary } from './stats-summary';
 
 const arrow =
-  'flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
+  'flex size-11 items-center justify-center rounded-full bg-surface text-ink ring-1 ring-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
 function ArrowLink({ href, label, icon }: { href: string | null; label: string; icon: ReactNode }) {
   return href ? (
@@ -98,7 +98,7 @@ export function StatsPage({
         {end !== today && (
           <Link
             href={statsHref(period, today)}
-            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Today
           </Link>
@@ -112,7 +112,7 @@ export function StatsPage({
       ) : stats.isError ? (
         <Alert tone="error">{errorMessage(stats.error)}</Alert>
       ) : stats.data.daysLogged === 0 ? (
-        <p className="rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted shadow-card">
+        <p className="rounded-[var(--radius-card)] bg-card p-10 text-center text-ink-muted">
           Nothing logged in this period.
         </p>
       ) : (
