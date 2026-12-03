@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('ProgressBar', () => {
-  it('exposes its value and turns red over the maximum', () => {
+  it('exposes its value and turns black over the maximum (the accent is already red-orange)', () => {
     const { rerender } = render(<ProgressBar label="Protein" value={75} max={150} />);
     const bar = screen.getByRole('progressbar', { name: 'Protein' });
     expect(bar.getAttribute('aria-valuenow')).toBe('75');
@@ -18,7 +18,7 @@ describe('ProgressBar', () => {
 
     rerender(<ProgressBar label="Protein" value={180} max={150} />);
     expect((bar.firstChild as HTMLElement).style.width).toBe('100%');
-    expect((bar.firstChild as HTMLElement).className).toContain('bg-danger');
+    expect((bar.firstChild as HTMLElement).className).toContain('bg-ink');
   });
 });
 

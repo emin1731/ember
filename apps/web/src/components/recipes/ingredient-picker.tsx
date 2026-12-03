@@ -43,7 +43,7 @@ export function IngredientPicker({ onPick }: { onPick: (food: FoodResponse) => v
                     onPick(food);
                     setSearch('');
                   }}
-                  className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
+                  className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink"
                 >
                   <Plus aria-hidden className="size-4 text-accent-strong" />
                   <span className="flex-1 font-medium">{food.name}</span>

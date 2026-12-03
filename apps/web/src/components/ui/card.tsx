@@ -12,14 +12,14 @@ export function Card({
   children: ReactNode;
   tone?: 'default' | 'danger';
 }) {
-  const border = tone === 'danger' ? 'border-danger/40' : 'border-line';
+  const border = tone === 'danger' ? 'ring-1 ring-danger/30' : '';
   const headingId = useId();
   return (
     <section
       aria-labelledby={headingId}
-      className={`rounded-[var(--radius-card)] border ${border} p-4 sm:p-6`}
+      className={`rounded-[var(--radius-card)] bg-card p-5 shadow-card sm:p-6 ${border}`}
     >
-      <h2 id={headingId} className="text-base font-semibold">
+      <h2 id={headingId} className="text-base font-semibold tracking-tight">
         {title}
       </h2>
       {description && <div className="mt-1 text-sm text-ink-muted">{description}</div>}

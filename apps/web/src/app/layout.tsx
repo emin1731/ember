@@ -1,8 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import { Bebas_Neue, Inter } from 'next/font/google';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { Providers } from './providers';
 import './globals.css';
+
+// Self-hosted by Next.js at build time: browsers never contact Google (spec §9).
+const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
+const bebas = Bebas_Neue({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-bebas',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Ember',
@@ -12,14 +22,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#e9edeb',
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Render every page per request so Next.js can add the CSP nonce set by proxy.ts.
   await connection();
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${bebas.variable}`}>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

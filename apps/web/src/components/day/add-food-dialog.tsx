@@ -165,7 +165,7 @@ function FoodSearch({
                   type="button"
                   disabled={!loggable}
                   onClick={() => onChoose(food)}
-                  className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium">

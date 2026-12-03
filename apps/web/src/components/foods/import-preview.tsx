@@ -10,7 +10,7 @@ function Group({ title, count, children }: { title: string; count: number; child
   return (
     <details
       open={count > 0 && count <= 20}
-      className="group rounded-[var(--radius-card)] border border-line"
+      className="group rounded-[var(--radius-card)] bg-card shadow-card"
     >
       <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 font-medium">
         <span>
@@ -71,7 +71,7 @@ function DuplicateItem({ duplicate }: { duplicate: Duplicate }) {
           {duplicate.warning.recipes.map((recipe, i) => (
             <span key={recipe.id}>
               {i > 0 && ', '}
-              <Link href={`/recipes/${recipe.id}`} className="text-accent-strong underline">
+              <Link href={`/recipes/${recipe.id}`} className="text-ink underline">
                 {recipe.name}
               </Link>
             </span>

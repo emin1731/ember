@@ -58,13 +58,16 @@ export function Dialog({
         // The dialog element itself is only the target when the backdrop was clicked.
         if (event.target === ref.current) onClose();
       }}
-      className={`m-auto bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/40 ${VARIANTS[variant]}`}
+      className={`m-auto bg-card p-0 text-ink shadow-[0_30px_80px_-30px_rgb(17_20_19/0.45)] backdrop:bg-ink/35 backdrop:backdrop-blur-sm ${VARIANTS[variant]}`}
     >
       {open && (
         <div className="flex h-full flex-col gap-4 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id={titleId} className="text-lg font-semibold">
+              <h2
+                id={titleId}
+                className="font-display text-3xl uppercase leading-none tracking-wide"
+              >
                 {title}
               </h2>
               {description && (
@@ -77,7 +80,7 @@ export function Dialog({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <X aria-hidden className="size-5" />
             </button>

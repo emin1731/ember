@@ -93,7 +93,7 @@ export function PrivacyPolicy({ contactEmail }: { contactEmail: string | null })
               Questions or requests:{' '}
               <a
                 href={`mailto:${contactEmail}`}
-                className="font-medium text-accent-strong underline-offset-4 hover:underline"
+                className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
               >
                 {contactEmail}
               </a>

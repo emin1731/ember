@@ -54,7 +54,7 @@ export function VerifyPending() {
               Signed up with the wrong address?{' '}
               <button
                 type="button"
-                className="font-medium text-accent-strong underline-offset-4 hover:underline"
+                className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
                 onClick={() => setShowDelete(true)}
               >
                 Delete this account

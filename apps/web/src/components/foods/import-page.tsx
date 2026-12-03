@@ -66,7 +66,7 @@ function Result({ result, onAgain }: { result: ImportResult; onAgain: () => void
             ['Invalid', result.invalid],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-[var(--radius-card)] border border-line p-3">
+          <div key={label} className="rounded-[var(--radius-card)] bg-card shadow-card p-3">
             <dt className="text-sm text-ink-muted">{label}</dt>
             <dd className="text-lg font-semibold">{fmt(value)}</dd>
           </div>
@@ -75,7 +75,7 @@ function Result({ result, onAgain }: { result: ImportResult; onAgain: () => void
       <div className="flex flex-wrap gap-2">
         <Link
           href="/foods"
-          className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-strong"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85"
         >
           Go to Foods
         </Link>

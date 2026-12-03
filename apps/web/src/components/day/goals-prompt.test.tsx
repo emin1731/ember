@@ -59,10 +59,10 @@ describe('DailySummary with a goal', () => {
     expect(screen.getByRole('progressbar', { name: 'Calories' })).toBeTruthy();
   });
 
-  it('says "over" in words, not only in red', () => {
+  it('says "over" in words, on a red badge', () => {
     render(<DailySummary totals={{ calories: 2500, protein: 0, carbs: 0, fat: 0 }} goal={goal} />);
     expect(screen.getByText('500')).toBeTruthy();
-    expect(screen.getByText('kcal over').className).toContain('text-danger');
+    expect(screen.getByText('kcal over').className).toContain('bg-danger');
   });
 
   it('shows macro progress against the goal', () => {

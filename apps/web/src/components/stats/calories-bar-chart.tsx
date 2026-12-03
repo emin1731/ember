@@ -153,7 +153,10 @@ export function CaloriesBarChart({ points, period }: { points: ChartPoint[]; per
             {data.map((point) => (
               <tr key={point.key} className="border-t border-line">
                 <td className="py-1">
-                  <Link href={point.href} className="text-accent-strong hover:underline">
+                  <Link
+                    href={point.href}
+                    className="text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+                  >
                     {pointTitle(point)}
                   </Link>
                 </td>

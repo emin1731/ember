@@ -4,7 +4,7 @@ import { daysText } from '@/lib/stats';
 
 function Item({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-line p-3">
+    <div className="rounded-[var(--radius-card)] bg-card shadow-card p-3">
       <dt className="text-sm text-ink-muted">{label}</dt>
       <dd className="text-lg font-semibold">{value}</dd>
       {detail && <dd className="text-sm text-ink-muted">{detail}</dd>}

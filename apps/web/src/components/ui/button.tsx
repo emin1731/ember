@@ -7,9 +7,9 @@ import { Spinner } from './spinner';
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong',
-  secondary: 'border border-line bg-surface text-ink hover:bg-surface-muted',
-  danger: 'bg-danger text-white hover:bg-red-700',
+  primary: 'bg-ink text-white shadow-raised hover:bg-ink/85',
+  secondary: 'bg-surface text-ink shadow-raised hover:bg-surface-muted',
+  danger: 'bg-danger text-white shadow-raised hover:bg-danger/90',
   ghost: 'text-ink hover:bg-surface-muted',
 };
 
@@ -36,7 +36,7 @@ export function Button({
       type={type}
       disabled={disabled || loading || (type === 'submit' && !hydrated)}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
       {...props}
     >
       {loading && <Spinner className="size-4" />}

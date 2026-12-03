@@ -156,7 +156,7 @@ export function GoalsPage() {
                         type="button"
                         aria-label={`Delete the goals from ${formatShortDate(goal.effectiveFrom)}`}
                         onClick={() => setDeleting(goal)}
-                        className="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-accent"
+                        className="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-ink"
                       >
                         <Trash2 aria-hidden className="size-4" />
                       </button>

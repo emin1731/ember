@@ -1,21 +1,50 @@
 @import 'tailwindcss';
 
-/* Design tokens (spec §8.4): light theme only, one accent colour, neutral greys, red only for
-   over-goal values. */
+/*
+ * Design tokens (spec §8.4). A soft grey-green canvas, light cards with large radii and soft
+ * shadows, black for primary actions, and a bright orange-red accent for data (bars, progress,
+ * dots), never for text. Big numbers and page titles use a condensed display face.
+ */
 @theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-display: var(--font-bebas), 'Arial Narrow', 'Roboto Condensed', sans-serif;
 
+  /* Page background, cards on it, and raised controls (inputs, pills) on cards. */
+  --color-canvas: #e9edeb;
+  --color-card: #f7f9f8;
   --color-surface: #ffffff;
-  --color-surface-muted: #fafaf9;
-  --color-ink: #1c1917;
-  --color-ink-muted: #78716c;
-  --color-line: #e7e5e4;
-  /* White text on the accent meets WCAG AA (5.2:1); accent-strong is for hover and links (7.3:1). */
-  --color-accent: #c2410c;
-  --color-accent-strong: #9a3412;
-  --color-danger: #dc2626;
+  --color-surface-muted: #eef1f0;
+  /* Dark tiles for the most important number on a page. */
+  --color-night: #121514;
+  --color-night-muted: #a3aaa7;
 
-  --radius-card: 0.75rem;
+  /* Text: ink-muted meets WCAG AA on the canvas, cards and white. */
+  --color-ink: #111413;
+  --color-ink-muted: #5c6360;
+  --color-line: #dfe4e1;
+
+  /* Data colours, for graphics only, never text. The accent has 3:1 on white, cards and the canvas;
+     the macro colours always sit next to the values in text. */
+  --color-accent: #f24f1c;
+  --color-protein: #8e6cf0;
+  --color-carbs: #f5c542;
+  --color-fat: #3fc47f;
+
+  /* Badges: dark text on a light green. */
+  --color-success: #c9f2dc;
+  --color-success-ink: #0b5132;
+  /* Errors and over-goal text (5.3:1 on white). */
+  --color-danger: #c8231a;
+
+  --radius-card: 1.75rem;
+  --radius-tile: 1.25rem;
+
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(17 20 19 / 0.04),
+    0 18px 40px -28px rgb(17 20 19 / 0.25);
+  --shadow-raised: 0 1px 2px rgb(17 20 19 / 0.06), 0 6px 16px -10px rgb(17 20 19 / 0.25);
 }
 
 :root {
@@ -23,7 +52,7 @@
 }
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-canvas);
   color: var(--color-ink);
 }
 

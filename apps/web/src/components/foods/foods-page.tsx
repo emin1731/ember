@@ -24,7 +24,7 @@ const FILTERS = [
 ] as const;
 
 const linkClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white shadow-raised hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 
 export function FoodsPage() {
   const [search, setSearch] = useState('');
@@ -47,7 +47,7 @@ export function FoodsPage() {
         <div className="flex gap-2">
           <Link
             href="/recipes/new"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <Plus aria-hidden className="size-4" />
             New recipe
@@ -62,7 +62,7 @@ export function FoodsPage() {
       <div className="mb-4 flex flex-wrap gap-2">
         <Link
           href="/foods/import"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <Upload aria-hidden className="size-4" />
           Import
@@ -96,7 +96,7 @@ export function FoodsPage() {
           <p className="sr-only" role="status">
             {foods.data.pages[0]?.total} results
           </p>
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line">
+          <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-card shadow-card">
             {items.map((food) => (
               <FoodRow key={food.id} food={food} />
             ))}
@@ -137,7 +137,7 @@ function FoodRow({ food }: { food: FoodResponse }) {
     <li className="flex items-center gap-2">
       <Link
         href={href}
-        className="flex min-h-14 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex min-h-14 flex-1 items-center gap-3 px-4 py-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink"
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-medium">

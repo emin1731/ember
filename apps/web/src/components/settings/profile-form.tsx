@@ -63,7 +63,7 @@ export function ProfileForm({ me }: { me: MeResponse }) {
                 {' '}
                 <button
                   type="button"
-                  className="inline-flex min-h-11 items-center text-left font-medium text-accent-strong underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-left font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
                   onClick={() => form.setValue('timezone', device, { shouldDirty: true })}
                 >
                   Use this device&apos;s timezone ({device})

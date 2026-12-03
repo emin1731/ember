@@ -15,17 +15,21 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh items-start justify-center px-4 py-12 sm:items-center">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2">
-          <Flame aria-hidden className="size-7 text-accent" />
-          <span className="text-lg font-semibold">Ember</span>
+    <main className="flex min-h-dvh items-start justify-center px-4 py-10 sm:items-center">
+      <div className="w-full max-w-md">
+        <div className="mb-6 flex items-center gap-3 px-2">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-white shadow-raised">
+            <Flame aria-hidden className="size-5" />
+          </span>
+          <span className="font-display text-2xl uppercase tracking-wide">Ember</span>
         </div>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {description && <div className="mt-2 text-ink-muted">{description}</div>}
-        <div className="mt-6">{children}</div>
-        {footer && <div className="mt-6 text-sm text-ink-muted">{footer}</div>}
-        <p className="mt-8 text-sm text-ink-muted">
+        <div className="rounded-[var(--radius-card)] bg-card p-6 shadow-card sm:p-8">
+          <h1 className="font-display text-5xl uppercase leading-none tracking-wide">{title}</h1>
+          {description && <div className="mt-3 text-ink-muted">{description}</div>}
+          <div className="mt-6">{children}</div>
+          {footer && <div className="mt-6 text-sm text-ink-muted">{footer}</div>}
+        </div>
+        <p className="mt-6 px-2 text-sm text-ink-muted">
           <TextLink href="/privacy">Privacy</TextLink>: what Ember stores and how to delete it
         </p>
       </div>

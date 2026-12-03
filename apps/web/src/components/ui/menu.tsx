@@ -65,7 +65,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <MoreHorizontal aria-hidden className="size-5" />
       </button>
@@ -76,7 +76,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className="absolute right-0 top-full z-20 mt-1 min-w-52 rounded-lg border border-line bg-surface py-1 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 min-w-56 rounded-2xl bg-surface p-1.5 shadow-[0_20px_40px_-20px_rgb(17_20_19/0.35)] ring-1 ring-line"
         >
           {items.map((item) => (
             <li key={item.label} role="none">
@@ -88,7 +88,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
                   setOpen(false);
                   item.onSelect();
                 }}
-                className="flex min-h-11 w-full items-center px-4 text-left text-sm hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
+                className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
               >
                 {item.label}
               </button>

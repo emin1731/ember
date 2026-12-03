@@ -79,7 +79,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6"
+        className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6"
       >
         {toasts.map((toast) => (
           <ToastView key={toast.id} toast={toast} onClose={close} />
@@ -104,7 +104,7 @@ function ToastView({
 
   return (
     <div
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg py-2 pl-4 pr-2 text-sm shadow-lg ${TONES[toast.tone ?? 'info']}`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm shadow-[0_20px_40px_-16px_rgb(17_20_19/0.5)] ${TONES[toast.tone ?? 'info']}`}
     >
       <span className="flex-1">{toast.message}</span>
       {toast.action && (
@@ -114,7 +114,7 @@ function ToastView({
             toast.action!.onClick();
             onClose(id, 'action');
           }}
-          className="min-h-11 rounded-md px-3 font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-white"
+          className="min-h-11 rounded-full px-3 font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-white"
         >
           {toast.action.label}
         </button>
@@ -123,7 +123,7 @@ function ToastView({
         type="button"
         aria-label="Dismiss"
         onClick={() => onClose(id, 'dismiss')}
-        className="flex size-11 items-center justify-center rounded-md opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+        className="flex size-11 items-center justify-center rounded-full opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
       >
         <X aria-hidden className="size-4" />
       </button>

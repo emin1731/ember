@@ -18,12 +18,12 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const name = useId();
   return (
-    <fieldset className="inline-flex rounded-lg border border-line bg-surface-muted p-1">
+    <fieldset className="inline-flex rounded-full bg-surface p-1 shadow-raised">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative flex min-h-11 cursor-pointer items-center rounded-md px-4 text-sm font-medium text-ink-muted has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+          className="relative flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-medium text-ink-muted hover:text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
         >
           <input
             type="radio"
