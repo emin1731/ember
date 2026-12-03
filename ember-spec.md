@@ -969,8 +969,10 @@ Four containers run with Docker Compose: Caddy (public), web, API and Postgres (
 
 **Server setup (one time)**
 
-1. Ubuntu 24.04 LTS or 26.04 LTS; create a non-root user with sudo; SSH key login only; disable password login.
-2. `ufw allow 22,80,443/tcp` and enable; install `unattended-upgrades`.
+`deploy/setup-server.sh` does steps 1–3 (see the README runbook): `ssh root@SERVER_IP 'DEPLOY_USER=ember bash -s' < deploy/setup-server.sh`.
+
+1. Ubuntu 24.04 LTS or 26.04 LTS; create a non-root user with sudo; SSH key login only; disable password and root login.
+2. `ufw` allows 22/tcp, 80/tcp, 443/tcp and 443/udp (HTTP/3); install `unattended-upgrades`.
 3. Install Docker Engine and the Compose plugin.
 4. Point the domain's A record (and AAAA if using IPv6) to the VPS IP.
 5. Clone the repository to `/opt/ember`, copy `.env.example` to `.env`, fill in secrets.

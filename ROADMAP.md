@@ -366,6 +366,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 - [ ] **M8.2 VPS setup** · M · §11
   - Non-root user, SSH keys only, `ufw` (22, 80, 443), `unattended-upgrades`, Docker Engine + Compose, clone to `/opt/ember`, `.env` with real secrets (hex database password).
   - Write the steps into `README.md` as a runbook.
+  - Repo part done: `deploy/setup-server.sh` (tested twice in an Ubuntu 24.04 container) and the README runbook. **Waiting:** run it on the VPS and do the first deploy.
 
 - [ ] **M8.3 Domain and email** · S · §11
   - DNS records; SMTP provider sender verification (SPF, DKIM, DMARC); send a real verification email and check it lands in the inbox.

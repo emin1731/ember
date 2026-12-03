@@ -5,7 +5,7 @@ A minimalist calorie and macro tracker. See [ember-spec.md](ember-spec.md) for t
 ## Prerequisites
 
 - Node.js 26 (see `.nvmrc`)
-- pnpm 12 (`corepack enable`)
+- pnpm 12 (`npm install --global pnpm@12.18.0`; Node 26 no longer ships corepack)
 - Docker with Compose (local Postgres, Mailpit, integration tests)
 
 ## Development quick start
@@ -58,3 +58,71 @@ E2E_BASE_URL=http://localhost:3000 E2E_MAILPIT_URL=http://localhost:8025 pnpm te
 | `pnpm test:e2e` | Playwright against a running stack |
 | `pnpm db:generate` | Generate a SQL migration from `apps/api/src/db/schema.ts` (review it against spec §5) |
 | `pnpm db:migrate` | Apply migrations to the database in `apps/api/.env` |
+
+## Production runbook
+
+Ember runs on one VPS with Docker Compose: Caddy (HTTPS), web, API and Postgres (spec §11). Commands marked **(laptop)** run on your computer; everything else runs on the server as the deploy user.
+
+### 1. Before you start
+
+| You need | Notes |
+| --- | --- |
+| A domain | Its DNS must be editable |
+| An Ubuntu 24.04 or 26.04 LTS VPS (Contabo) | Root SSH access, ideally with your SSH key added when ordering |
+| An SMTP provider with an EU region and a data processing agreement | For verification and password emails (step 4) |
+| S3-compatible storage (e.g. Contabo Object Storage) | For encrypted off-site backups (step 6) |
+| An uptime monitor account (e.g. UptimeRobot) | Step 7 |
+
+Point the domain at the server first, so Caddy can get a certificate on the first start: an `A` record for the domain (or subdomain) to the VPS's IPv4 address, plus an `AAAA` record if the VPS has IPv6. Check with `dig +short ember.example.com`.
+
+### 2. Set up the server (once)
+
+**(laptop)** If root has no SSH key yet, pass yours with `SSH_PUBLIC_KEY='ssh-ed25519 AAAA… you@laptop'` in front of `DEPLOY_USER`:
+
+```bash
+ssh root@SERVER_IP 'DEPLOY_USER=ember bash -s' < deploy/setup-server.sh
+```
+
+[`deploy/setup-server.sh`](deploy/setup-server.sh) creates the `ember` user (sudo, your SSH key), turns off password and root logins, enables `ufw` for 22/tcp, 80/tcp, 443/tcp and 443/udp, turns on automatic security updates, installs Docker Engine with Compose, git and rclone, and creates `/opt/ember` and `/opt/backups`. It can be run again safely.
+
+**Keep the root session open** and check in a new terminal that `ssh ember@SERVER_IP` works before you log out. If the script warns that the user has no SSH key, password and root logins are still on: rerun it with `SSH_PUBLIC_KEY`.
+
+Docker publishes ports past `ufw`; only Caddy publishes any (80 and 443), so Postgres, the API and the web server are not reachable from outside.
+
+### 3. First deploy
+
+```bash
+# If the repository is private, add a read-only deploy key first:
+#   ssh-keygen -t ed25519 -f ~/.ssh/ember_deploy -N '' && cat ~/.ssh/ember_deploy.pub
+#   (GitHub → repository → Settings → Deploy keys), then clone with
+#   GIT_SSH_COMMAND='ssh -i ~/.ssh/ember_deploy' git clone git@github.com:emin1731/ember.git /opt/ember
+git clone https://github.com/emin1731/ember.git /opt/ember
+cd /opt/ember
+cp .env.example .env
+chmod 600 .env
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 32)/" .env
+nano .env    # DOMAIN, MAIL_* (step 4), BACKUP_REMOTE (step 6), PRIVACY_CONTACT_EMAIL (optional)
+docker compose up --detach --build --wait
+```
+
+The first build takes a few minutes. Then check:
+
+```bash
+docker compose ps                                  # every service "healthy" (Caddy: "Up")
+curl -s https://ember.example.com/api/health       # {"status":"ok",…}
+```
+
+Open the site, register, and confirm the email (step 4).
+
+### Updating
+
+```bash
+cd /opt/ember
+git pull
+./deploy/backup.sh               # always back up before a deploy that includes migrations
+docker compose up --detach --build --wait
+docker image prune --force       # removes the old images
+```
+
+Migrations run when the API starts. If one fails, the API container stops, `/api` returns `502` and the web pages keep loading; `docker compose logs api` shows why.
+
