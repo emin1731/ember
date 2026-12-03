@@ -75,6 +75,14 @@ jobs:
         env:
           CI: 'true'
 
+      # The nightly backup and the restore test (spec §11), against the data the tests created.
+      - name: Backup and restore test
+        env:
+          BACKUP_DIR: ${{ runner.temp }}/backups
+        run: |
+          ./deploy/backup.sh
+          ./deploy/restore-test.sh
+
       - name: Stack logs
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml logs --no-color

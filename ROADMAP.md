@@ -383,6 +383,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
 
 - [ ] **M8.6 Full end-to-end in CI** · M · §12
   - Playwright on `main` against the production compose stack with Mailpit: register → verify → goals → food → log 2 eggs → totals → undo → stats, on desktop and mobile viewports, failing on CSP violations.
+  - Repo part done: `e2e/tests/journey.spec.ts` runs that journey through the UI only (passes locally on desktop and mobile against the production stack); the CI `e2e` job also runs `deploy/backup.sh` and `deploy/restore-test.sh` against the stack; workflow checked with actionlint. **Waiting:** a push to `main`, so the job runs on GitHub.
 
 - [ ] **M8.7 Accessibility, responsive pass and launch** · M · §8.4
   - axe checks in Playwright, keyboard-only walkthrough, 44 px targets, colour not the only signal.

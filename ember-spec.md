@@ -1101,7 +1101,7 @@ Testing focuses on the three places bugs would hurt most: nutrition math, data i
 - A state-changing request without `X-Requested-With`, or with a foreign `Origin`, is rejected.
 - Deleting an account with foods, recipes, entries and goals succeeds and leaves no rows behind.
 
-CI (GitHub Actions) runs on every push: install, lint, type check (all packages), shared/API/web unit tests, API integration tests (Testcontainers on the Ubuntu runner) and production builds. Playwright runs on pushes to `main` against the production compose stack (with Mailpit instead of a real SMTP provider).
+CI (GitHub Actions) runs on every push: install, lint, type check (all packages), shared/API/web unit tests, API integration tests (Testcontainers on the Ubuntu runner) and production builds. Playwright runs on pushes to `main` against the production compose stack (with Mailpit instead of a real SMTP provider); `e2e/tests/journey.spec.ts` is the full journey above, through the UI only. The same job then runs `deploy/backup.sh` and `deploy/restore-test.sh` against that stack.
 
 ## 13. Build plan
 
