@@ -338,7 +338,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - Shared `ImportFormatV1` schema reusing the food rules; unknown fields ignored.
   - `POST /foods/import/preview`: raw JSON body, `413` / `400` on oversize or malformed JSON; groups new / duplicates (side by side, recipe warnings) / invalid (index, name, reasons); recipe-name match and in-file duplicates are invalid; limit check.
 
-- [ ] **M7.4 Import commit and food export** · M · §7
+- [x] **M7.4 Import commit and food export** · M · §7
   - `POST /foods/import?duplicateStrategy=`: re-validate, one transaction, Skip / Update (full replace, in-use violations reported as invalid), counts.
   - `GET /foods/export` with the filename date in the user's timezone.
   - Tests: Skip leaves existing foods; Update overwrites; a failed write saves nothing; export → import into a new account round-trips.

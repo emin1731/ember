@@ -1,15 +1,19 @@
-import { Controller, HttpCode, Post, Query } from '@nestjs/common';
+import { Controller, Get, HttpCode, Post, Query, Res } from '@nestjs/common';
 import {
   importFileSchema,
+  type FoodExportFile,
   type ImportFile,
   type ImportPreviewResponse,
   type ImportResult,
 } from '@ember/shared';
 import type { AuthUser } from '../auth/auth.types.js';
+import type { Response } from 'express';
 import { CurrentUser } from '../auth/current-user.decorator.js';
+import { sendAsDownload } from '../common/download.js';
 import { ZodBody } from '../common/zod.js';
 import { LIMIT_RULES, RateLimit } from '../rate-limit/rate-limit.js';
 import { ImportQueryDto } from './import-export.dto.js';
+import { ExportService } from './export.service.js';
 import { ImportService } from './import.service.js';
 
 /**
@@ -18,7 +22,21 @@ import { ImportService } from './import.service.js';
  */
 @Controller('foods')
 export class ImportExportController {
-  constructor(private readonly imports: ImportService) {}
+  constructor(
+    private readonly imports: ImportService,
+    private readonly exports: ExportService,
+  ) {}
+
+  /** Downloads the active foods as `ember-foods-YYYY-MM-DD.json` (date in the user's timezone). */
+  @Get('export')
+  async export(
+    @CurrentUser() user: AuthUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<FoodExportFile> {
+    const { filename, file } = await this.exports.exportFoods(user);
+    sendAsDownload(res, filename);
+    return file;
+  }
 
   /** Validates and groups the file's items; saves nothing. The body is the file itself. */
   @Post('import/preview')

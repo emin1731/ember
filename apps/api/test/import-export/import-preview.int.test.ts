@@ -10,6 +10,7 @@ import { createTestApp } from '../setup/app.js';
 import { testPool, truncateAll } from '../setup/db.js';
 import { oatmealRequest, seedFood, seedVectorFoods } from '../setup/foods.js';
 import { api } from '../setup/http.js';
+import { EGG, importFile, YOGURT } from '../setup/import-files.js';
 import { seedUser, sessionCookieFor } from '../setup/users.js';
 
 let app: NestExpressApplication;
@@ -17,31 +18,11 @@ let pool: pg.Pool;
 let user: UserRow;
 let cookie: string;
 
-export const YOGURT = {
-  name: 'Greek yogurt 2%',
-  per: '100g',
-  calories: 73,
-  protein: 10,
-  carbs: 3.6,
-  fat: 2,
-};
-export const EGG = {
-  name: 'Egg',
-  per: '100g',
-  calories: 143,
-  protein: 12.6,
-  carbs: 0.7,
-  fat: 9.5,
-  pieceSize: 60,
-  pieceLabel: 'egg',
-  defaultUnit: 'piece',
-};
-
 const preview = (file: unknown, c = cookie) =>
   api(app)
     .post('/foods/import/preview', file as object, c)
     .expect(200);
-const file = (...foods: unknown[]) => ({ version: 1, foods });
+const file = importFile;
 
 beforeAll(async () => {
   app = await createTestApp();

@@ -117,6 +117,15 @@ export class FoodsRepository {
       .limit(limit);
   }
 
+  /** Active foods (not recipes), by name: what the food export contains. */
+  listActiveFoods(userId: string): Promise<FoodRow[]> {
+    return this.db
+      .select()
+      .from(foods)
+      .where(and(eq(foods.userId, userId), eq(foods.kind, 'FOOD'), isNull(foods.archivedAt)))
+      .orderBy(sql`lower(${foods.name})`, foods.id);
+  }
+
   async countActive(userId: string, db: DbExecutor = this.db): Promise<number> {
     const [row] = await db
       .select({ total: count() })

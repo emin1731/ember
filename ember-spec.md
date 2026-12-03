@@ -698,13 +698,13 @@ Unknown fields are ignored. Each item is validated with the same shared Zod sche
    Response: `{ new: [{ index, food }], duplicates: [{ index, existing: { id, …food }, imported: food, warning: { message, recipes: [{ id, name }] } | null }], invalid: [{ index, name, reasons: [{ field, message }] }], limit: { active, max, adding, exceeded } }`. `index` is the item's position in `foods`, counted from 0; `food` uses the food request fields (`baseUnit`, `calories100`, …) after normalization; `reasons` use the file's field names (`per`, `calories`, …). A file that is not an object with `version: 1` and 1–1,000 `foods` is rejected with `400`.
 4. The user reviews the preview and picks a duplicate strategy: **Skip** (default) or **Update existing**.
 5. On confirm, the frontend sends the same JSON to `POST /api/foods/import?duplicateStrategy=…`. The backend re-validates everything (it never trusts the preview) and writes all valid items in a single transaction. Invalid items are skipped; if the write fails, nothing is saved.
-6. The result shows counts: created, updated, skipped, invalid.
+6. The result shows counts: `{ created, updated, skipped, invalid }`. `invalid` includes duplicates that "Update existing" could not update because of a recipe.
 
 **Update existing** replaces all import-format fields of the matching food: name (taking the imported spelling), note, base unit, nutrition values, piece size and label, and default unit. Optional fields missing from the item are cleared or reset to their defaults. If an update would break a recipe (base unit change, or removing a piece size used in pieces), that item is reported as invalid and the existing food is left unchanged.
 
 **Limits.** If the import would take the user over 5,000 active foods and recipes, the preview says so and the import is rejected with `409 limit-reached`.
 
-**Food export.** `GET /api/foods/export` returns all active foods (kind `FOOD`) in the format above, as a file download. Archived foods and recipes are not exported in version 1.
+**Food export.** `GET /api/foods/export` returns all active foods (kind `FOOD`) in the format above, sorted by name, as a file download (`Content-Disposition: attachment`, `Cache-Control: no-store`). Empty optional fields (`note`, `pieceSize`, `pieceLabel`) are left out; `defaultUnit` is always written. Archived foods and recipes are not exported in version 1.
 
 **Account export.** `GET /api/account/export` downloads `ember-account-YYYY-MM-DD.json` with everything stored about the user: profile (email, display name, timezone, created date), all foods including archived ones, recipes with their ingredients, all log entries with their snapshots, and all goals. It exists so users can see and take their data; it cannot be imported in v1.
 
