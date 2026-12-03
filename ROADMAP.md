@@ -343,7 +343,7 @@ M5 and M6 are independent of each other and can be built in either order or in p
   - `GET /foods/export` with the filename date in the user's timezone.
   - Tests: Skip leaves existing foods; Update overwrites; a failed write saves nothing; export → import into a new account round-trips.
 
-- [ ] **M7.5 Web: import and export** · M · §8.1
+- [x] **M7.5 Web: import and export** · M · §8.1
   - `/foods/import`: upload or paste, `ImportPreview` (three collapsible groups with counts), strategy toggle, confirm, result counts. Export button on `/foods`.
 
 - [ ] **M7.6 Account export** · M · §7 ∥

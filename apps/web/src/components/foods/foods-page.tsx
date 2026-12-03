@@ -2,11 +2,12 @@
 
 import { LIMITS, roundHalfUp, type FoodResponse } from '@ember/shared';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Plus, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { DownloadButton } from '@/components/ui/download-button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
 import { TextField } from '@/components/ui/text-field';
@@ -56,6 +57,17 @@ export function FoodsPage() {
             New food
           </Link>
         </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Link
+          href="/foods/import"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <Upload aria-hidden className="size-4" />
+          Import
+        </Link>
+        <DownloadButton path="/foods/export">Export</DownloadButton>
       </div>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
