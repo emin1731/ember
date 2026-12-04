@@ -224,3 +224,95 @@ docker image prune --force       # removes the old images
 
 Migrations run when the API starts. If one fails, the API container stops, `/api` returns `502` and the web pages keep loading; `docker compose logs api` shows why.
 
+
+## Deploying on Dokploy
+
+An alternative to steps 2, 3 and "Updating" above: [Dokploy](https://dokploy.com) builds the stack from the Git repository, and its Traefik handles HTTPS. It uses [`docker-compose.dokploy.yml`](docker-compose.dokploy.yml): the same web, API and Postgres services, with Caddy behind Traefik (no published ports, no certificates; [`deploy/dokploy/Caddyfile`](deploy/dokploy/Caddyfile)). Caddy still routes `/api`, adds the security headers, and passes on the visitor's IP address, so the per-IP rate limits keep working. Steps 1 and 4–7 above still apply; where they say `docker compose`, see [Running commands](#running-commands-on-the-server).
+
+### D1. Server and Dokploy
+
+1. Point the domain at the server (step 1 above). In Cloudflare, keep the record **DNS only** (grey cloud): through Cloudflare's proxy every visitor would arrive with a Cloudflare IP address, and the rate limits would treat them as one.
+2. Optional but recommended: harden the server first with `deploy/setup-server.sh` (step 2 above: SSH keys only, firewall, automatic updates, rclone for backups). Dokploy uses the Docker it installs.
+3. Install Dokploy as root (it needs ports 80, 443 and 3000 free):
+
+   ```bash
+   curl -sSL https://dokploy.com/install.sh | sudo sh
+   ```
+
+4. Open `http://SERVER_IP:3000` and create the admin account straight away, with a strong password. Docker publishes port 3000 past `ufw`, so the panel is reachable from the internet: give it its own domain with HTTPS in Dokploy's settings, and follow Dokploy's [production hardening guide](https://docs.dokploy.com/docs/core/guides/production-hardening).
+
+### D2. Create the app
+
+1. Dokploy builds from Git, so the repository must be on GitHub (or another Git host Dokploy supports). A private repository is fine. Connect it under Dokploy's Git settings.
+2. Create a project, then **Create Service → Compose**:
+   - Compose Type: **Docker Compose**. Not *Stack*, which cannot `build`.
+   - Provider: GitHub (or Git), repository, branch `main`.
+   - Compose Path: `./docker-compose.dokploy.yml`.
+3. Turn on **Isolated Deployments** (in the compose service's advanced settings). Dokploy then puts all four services on their own network and connects Traefik to it.
+4. **Environment** tab. Dokploy writes these to the `.env` next to the compose file. Generate the database password on your laptop with `openssl rand -hex 32`:
+
+   ```bash
+   DOMAIN=ember.example.com
+   POSTGRES_DB=ember
+   POSTGRES_USER=ember
+   POSTGRES_PASSWORD=<openssl rand -hex 32>
+   # Required for the API to start. Until you have an SMTP provider (step 4), placeholders work,
+   # but password reset emails will not arrive.
+   MAIL_HOST=smtp.invalid
+   MAIL_PORT=587
+   MAIL_USERNAME=
+   MAIL_PASSWORD=
+   MAIL_FROM=Ember <no-reply@example.com>
+   EMAIL_VERIFICATION=off
+   PRIVACY_CONTACT_EMAIL=
+   # For deploy/backup.sh (D4)
+   BACKUP_REMOTE=ember-crypt:backups
+   BACKUP_PING_URL=
+   ```
+
+   Never set `RATE_LIMIT_MULTIPLIER` here; it is only for test stacks.
+5. **Domains** tab → **Add Domain**. Only Caddy gets one; web, API and Postgres stay internal.
+
+   | Field | Value |
+   | --- | --- |
+   | Service | `caddy` |
+   | Host | `ember.example.com` |
+   | Path | `/` |
+   | Container Port | `80` |
+   | HTTPS | on |
+   | Certificate Provider | Let's Encrypt |
+
+6. **Deploy.** The first build takes a few minutes; the deployment log shows progress. Then `curl -s https://ember.example.com/api/health` should answer `{"status":"ok",…}`. Domain changes only take effect after a redeploy.
+
+### D3. Updates
+
+Push to `main`, then click **Deploy**, or turn on Dokploy's auto-deploy webhook so each push deploys. Back up first when the update includes migrations (`./deploy/backup.sh`, see D4). Migrations run when the API starts; if one fails, the API container stops and its log in Dokploy shows why.
+
+Don't delete the compose service in Dokploy with its volumes: the database lives in the `pgdata` volume.
+
+### Running commands on the server
+
+The runbook's `docker compose` commands work in Dokploy's checkout once Compose knows the project name and file. Dokploy's folders belong to root, so start with `sudo -i`, then find the folder and project name from the running API container:
+
+```bash
+API=$(docker ps -qf label=com.docker.compose.service=api | head -n 1)
+cd "$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$API")"
+export COMPOSE_PROJECT_NAME="$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$API")"
+export COMPOSE_FILE=docker-compose.dokploy.yml
+docker compose ps                                                   # all four services
+docker compose exec api node dist/mail/send-test-email.js you@gmail.com   # step 4
+```
+
+Dokploy re-clones this folder on each deploy, so keep nothing of your own in it.
+
+### D4. Backups
+
+Use `deploy/backup.sh` (step 5 above): it encrypts with rclone crypt before anything leaves the server, and it works unchanged with the two variables above. Configure rclone as in step 5, but **as root** (`sudo -i` first): the cron job runs as root, and rclone reads the configuration of the user running it. Then add a cron entry for root (`sudo crontab -e`), with your folder and project name from [Running commands](#running-commands-on-the-server):
+
+```text
+0 3 * * * cd /etc/dokploy/compose/APP/code && COMPOSE_PROJECT_NAME=APP COMPOSE_FILE=docker-compose.dokploy.yml ./deploy/backup.sh >> /opt/backups/backup.log 2>&1
+```
+
+`BACKUP_REMOTE` and `BACKUP_PING_URL` come from the Environment tab (D2). Run it once by hand, then do the restore test in the same folder with the same two variables: `./deploy/restore-test.sh`.
+
+Dokploy's own **Backups** tab (Database Type PostgreSQL, Service Name `db`, Database `ember`, to an S3 destination) is simpler to set up, but its dumps are not encrypted before upload. If you use it anyway, use a private bucket.

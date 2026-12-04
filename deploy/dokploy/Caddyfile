@@ -1,0 +1,39 @@
+# Caddy behind Dokploy's Traefik (README "Deploying on Dokploy"). Traefik terminates HTTPS and
+# forwards plain HTTP here; Caddy keeps the same routing and headers as deploy/Caddyfile.
+{
+	# Certificates are Traefik's job.
+	auto_https off
+	servers {
+		# Traefik reaches Caddy over the Docker network (a private address). Trust the client IP it
+		# puts in X-Forwarded-For; Traefik drops that header when a visitor sends it themselves.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+	# The Content-Security-Policy is set by the Next.js proxy (pages, per-request nonce) and by
+	# helmet (API), not here.
+	handle /api/* {
+		reverse_proxy api:8080 {
+			# The API trusts exactly one proxy (`trust proxy 1`), so it must see only the visitor's
+			# address, not "visitor, traefik". Rate limits are per client IP.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+}

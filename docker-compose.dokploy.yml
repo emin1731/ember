@@ -1,0 +1,47 @@
+# Stack for Dokploy (README "Deploying on Dokploy"). Dokploy's Traefik terminates HTTPS and sends
+# the domain's traffic to caddy:80, which routes /api to the API and everything else to the web
+# app, as in docker-compose.yml. Variables come from Dokploy's Environment tab (written to .env).
+# web, api and db are the production services unchanged; only Caddy differs (no published ports,
+# no certificates).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  caddy:
+    build:
+      context: .
+      dockerfile: deploy/dokploy/Caddy.Dockerfile
+    restart: unless-stopped
+    expose: ['80']
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    security_opt: ['no-new-privileges:true']
+    logging: *logging
+
+  web:
+    extends:
+      file: docker-compose.yml
+      service: web
+
+  api:
+    extends:
+      file: docker-compose.yml
+      service: api
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    extends:
+      file: docker-compose.yml
+      service: db
+
+volumes:
+  pgdata:

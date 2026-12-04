@@ -1001,6 +1001,7 @@ Four containers run with Docker Compose: Caddy (public), web, API and Postgres (
 - Caddy, web and API run with `no-new-privileges`; web and API run as the non-root `node` user.
 - Healthchecks use `start_interval: 2s` (Docker Engine 25 or newer), so a fresh start is healthy within seconds.
 - `docker-compose.e2e.yml` is an overlay for tests of this stack: it adds Mailpit and raises rate limits.
+- `docker-compose.dokploy.yml` runs the same stack under [Dokploy](https://dokploy.com) (README "Deploying on Dokploy"): web, API and Postgres are extended unchanged from `docker-compose.yml`; Caddy is built with `deploy/dokploy/Caddyfile`, publishes no ports and gets no certificates, because Dokploy's Traefik terminates HTTPS and forwards the domain to `caddy:80`. Caddy trusts `X-Forwarded-For` from private addresses (Traefik drops it when a visitor sends it) and passes only the client IP on, so the API's `trust proxy 1` and per-IP rate limits work unchanged.
 
 **Caddyfile**
 
